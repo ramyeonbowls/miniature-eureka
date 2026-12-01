@@ -24,13 +24,6 @@ class ResetPasswordController extends Controller
 
     use ResetsPasswords;
 
-    /**
-     * Where to redirect users after resetting their password.
-     *
-     * @var string
-     */
-    protected $loginPath = '/mlogin';
-
     protected function resetPassword($user, $password)
     {
         $this->setUserPassword($user, $password);
@@ -43,11 +36,10 @@ class ResetPasswordController extends Controller
             Auth::logout();
         }
         event(new PasswordReset($user));
-        $this->loginPath = $user->role === 'member' ? '/mlogin' : '/login';
     }
 
     protected function sendResetResponse(Request $request, $response)
     {
-        return redirect()->route('password.success')->with('password_reset_login', $this->loginPath);
+        return redirect('/')->with('password_reset_status', trans($response));
     }
 }

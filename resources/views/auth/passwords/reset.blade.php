@@ -1,8 +1,8 @@
 @extends('layouts.auth')
 
 @section('content')
-    <div class="row h-100">
-        <div class="col-md-5 col-12">
+    <div class="row h-100 password-reset-page">
+        <div class="col-md-6 col-lg-5 col-12">
             <div id="auth-left">
                 <div class="auth-logo"><a href="{{ url('/') }}"><img src="{{ asset('storage/images/logo/logo.png') }}" alt="Logo" /></a></div>
                 <h1 class="auth-title">Atur Ulang Kata Sandi</h1>
@@ -28,6 +28,6 @@
                 </form>
             </div>
         </div>
-        <div class="col-md-7 d-none d-md-block"><div id="auth-right"></div></div>
+        <div class="col-md-6 col-lg-7 d-none d-md-block"><div id="auth-right"></div></div>
     </div>
 @endsection

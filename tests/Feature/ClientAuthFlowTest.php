@@ -119,10 +119,10 @@ class ClientAuthFlowTest extends TestCase
             ->assertJsonPath('errors.email.0', 'Email sudah terdaftar.');
     }
 
-    public function test_password_reset_verifies_email_without_logging_in_and_uses_role_login(): void
+    public function test_password_reset_verifies_email_and_redirects_to_home_without_logging_in(): void
     {
         Notification::fake();
-        foreach (['member' => '/mlogin', 'admin' => '/login'] as $role => $login) {
+        foreach (['member', 'admin'] as $role) {
             $user = User::create([
                 'name' => $role, 'email' => $role.'@example.test', 'password' => 'old-password',
                 'role' => $role, 'client_id' => 'gia', 'flag_approve' => 'Y',
@@ -133,13 +133,23 @@ class ClientAuthFlowTest extends TestCase
             $this->post('/password/reset', [
                 'email' => $user->email, 'token' => $token,
                 'password' => 'new-password', 'password_confirmation' => 'new-password',
-            ])->assertRedirect(route('password.success'))->assertSessionHas('password_reset_login', $login);
+            ])->assertRedirect('/')->assertSessionHas('password_reset_status');
             $this->assertGuest();
             $this->assertTrue(Hash::check('new-password', $user->fresh()->password));
             $this->assertNotNull($user->fresh()->email_verified_at);
-            $this->get('/password/success')->assertOk()->assertSee(url($login));
+            $this->get('/')->assertOk()->assertSee(trans('passwords.reset'));
         }
-        $this->get('/password/success')->assertRedirect('/mlogin');
+    }
+
+    public function test_password_confirmation_redirects_to_home_when_no_intended_url_exists(): void
+    {
+        $user = User::create([
+            'name' => 'Anggota', 'email' => 'member@example.test', 'password' => 'password123',
+            'role' => 'member', 'client_id' => 'gia', 'flag_approve' => 'Y', 'email_verified_at' => now(),
+        ]);
+
+        $this->actingAs($user)->post('/password/confirm', ['password' => 'password123'])
+            ->assertRedirect('/');
     }
 
     public function test_invalid_reset_token_and_verified_role_login(): void

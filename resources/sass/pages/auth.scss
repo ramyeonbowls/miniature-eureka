@@ -42,6 +42,12 @@ body {
             padding: 5rem 3rem;
         }
     }
+
+    .password-reset-page #auth-left {
+        max-width: 520px;
+        margin: 0 auto;
+        padding: clamp(1.5rem, 5vw, 3rem);
+    }
 }
 
 html[data-bs-theme="dark"] {
