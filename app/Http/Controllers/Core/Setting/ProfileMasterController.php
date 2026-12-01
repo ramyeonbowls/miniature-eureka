@@ -70,6 +70,12 @@ class ProfileMasterController extends Controller
                 ->where('a.client_id', $this->client_id)
                 ->first();
 
+            if ($results) {
+                $logoDirectory = public_path('storage/images/logo');
+                $results->hasLogoBig = File::exists($logoDirectory . DIRECTORY_SEPARATOR . 'logo.png');
+                $results->hasLogoSmall = File::exists($logoDirectory . DIRECTORY_SEPARATOR . 'logo_small.png');
+            }
+
             $queries = DB::getQueryLog();
             for($q = 0; $q < count($queries); $q++) {
                 $sql = Str::replaceArray('?', $queries[$q]['bindings'], str_replace('?', "'?'", $queries[$q]['query']));

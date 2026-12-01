@@ -444,14 +444,14 @@ export default {
                     loader.hide();
                     this.form.field.info = response.data;
                     
-                    // Set logo from database
-                    if (response.data.logo) {
+                    // Set logo based on file existence from backend
+                    if (response.data.hasLogoBig) {
                         this.form.field.logo.big = '/storage/images/logo/logo.png';
                     } else {
                         this.form.field.logo.big = null;
                     }
                     
-                    if (response.data.logo_small) {
+                    if (response.data.hasLogoSmall) {
                         this.form.field.logo.small = '/storage/images/logo/logo_small.png';
                     } else {
                         this.form.field.logo.small = null;
