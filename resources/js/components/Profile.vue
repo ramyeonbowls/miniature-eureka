@@ -478,7 +478,7 @@ export default {
             });
 
             let loader = this.$loading.show();
-            await axios.post('/setting/profile', form_data)
+            await window.axios.post('/setting/profile', form_data)
             .then((response) => {
                 loader.hide();
                 this.$swal({
@@ -530,7 +530,7 @@ export default {
             }
 
             let loader = this.$loading.show();
-            await axios.post('/setting/profile/logo', form_data)
+            await window.axios.post('/setting/profile/logo', form_data)
                 .then((response) => {
                     loader.hide();
                     this.$swal({
@@ -740,7 +740,7 @@ export default {
 
             let loader = this.$loading.show();
             try {
-                await axios.delete('/setting/profile/logo', {
+                await window.axios.delete('/setting/profile/logo', {
                     data: { type: type }
                 });
 
