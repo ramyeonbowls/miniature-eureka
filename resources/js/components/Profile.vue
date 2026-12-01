@@ -349,59 +349,65 @@ export default {
         this.getProfile()
         this.getChangeRequest()
 
-        const pondBig = FilePond.create(document.querySelector('.logo-big'), {
-            credits: null,
-            allowImagePreview: true,
-            allowMultiple: false,
-            allowFileEncode: false,
-            required: false,
-            storeAsFile: true,
-            acceptedFileTypes: ['image/png', 'image/webp'],
-            allowImageValidateSize: true,
-            imageValidateSizeMaxWidth: 1500,
-            imageValidateSizeMaxHeight: 510,
-            onerror: (error) => {
-                pondBig.removeFiles();
+        try {
+            const pondBig = FilePond.create(document.querySelector('.logo-big'), {
+                credits: null,
+                allowImagePreview: true,
+                allowMultiple: false,
+                allowFileEncode: false,
+                required: false,
+                storeAsFile: true,
+                acceptedFileTypes: ['image/png', 'image/webp'],
+                allowImageValidateSize: true,
+                imageValidateSizeMaxWidth: 1500,
+                imageValidateSizeMaxHeight: 510,
+                onerror: (error) => {
+                    pondBig.removeFiles();
 
-                this.$swal({
-                    icon: 'error',
-                    title: 'Gambar Tidak Valid',
-                    text: 'Gambar melebihi ukuran maksimal 1500x510 piksel.'
-                });
-            },
-            onupdatefiles: (fileItems) => {
-                if (fileItems.length > 0) {
-                    this.form.field.logo.newbig = fileItems[0].file; // Assign the valid file
+                    this.$swal({
+                        icon: 'error',
+                        title: 'Gambar Tidak Valid',
+                        text: 'Gambar melebihi ukuran maksimal 1500x510 piksel.'
+                    });
+                },
+                onupdatefiles: (fileItems) => {
+                    if (fileItems.length > 0) {
+                        this.form.field.logo.newbig = fileItems[0].file; // Assign the valid file
+                        this.$forceUpdate();
+                    }
                 }
-            }
-        })
+            })
 
-        const pondSmall = FilePond.create(document.querySelector('.logo-small'), {
-            credits: null,
-            allowImagePreview: true,
-            allowMultiple: false,
-            allowFileEncode: false,
-            required: false,
-            storeAsFile: true,
-            acceptedFileTypes: ['image/png', 'image/webp'],
-            allowImageValidateSize: true,
-            imageValidateSizeMaxWidth: 510,
-            imageValidateSizeMaxHeight: 510,
-            onerror: (error) => {
-                pondSmall.removeFiles();
+            const pondSmall = FilePond.create(document.querySelector('.logo-small'), {
+                credits: null,
+                allowImagePreview: true,
+                allowMultiple: false,
+                allowFileEncode: false,
+                required: false,
+                storeAsFile: true,
+                acceptedFileTypes: ['image/png', 'image/webp'],
+                allowImageValidateSize: true,
+                imageValidateSizeMaxWidth: 510,
+                imageValidateSizeMaxHeight: 510,
+                onerror: (error) => {
+                    pondSmall.removeFiles();
 
-                this.$swal({
-                    icon: 'error',
-                    title: 'Gambar Tidak Valid',
-                    text: 'Gambar melebihi ukuran maksimal 510x510 piksel.'
-                });
-            },
-            onupdatefiles: (fileItems) => {
-                if (fileItems.length > 0) {
-                    this.form.field.logo.newsmall = fileItems[0].file;
+                    this.$swal({
+                        icon: 'error',
+                        title: 'Gambar Tidak Valid',
+                        text: 'Gambar melebihi ukuran maksimal 510x510 piksel.'
+                    });
+                },
+                onupdatefiles: (fileItems) => {
+                    if (fileItems.length > 0) {
+                        this.form.field.logo.newsmall = fileItems[0].file;
+                        this.$forceUpdate();
+                    }
                 }
-            }
-        })
+            })
+        } catch (error) {
+            console.error('FilePond initialization error:', error);
+        }
     },
 
     methods: {
@@ -665,66 +671,6 @@ export default {
                 console.error(e)
             });
         },
-    },
-
-    computed: {
-        cPermitted() {
-            return this.menu.permission.create
-        },
-
-        rPermitted() {
-            return this.menu.permission.read
-        },
-
-        uPermitted() {
-            return this.menu.permission.update
-        },
-
-        dPermitted() {
-            return this.menu.permission.delete
-        },
-
-        pPermitted() {
-            return this.menu.permission.print
-        },
-
-        aPermitted() {
-            return this.menu.permission.approve
-        },
-    },
-
-    watch: {
-        'form.field.info.password'(newValue, oldValue) {
-            if (this.errors.password) {
-                this.errors.password = null;
-            }
-            if (newValue !== this.form.field.info.passwordConfirm) {
-                this.errors.passwordConfirm = ['Kata sandi tidak sesuai!'];
-            } else {
-                this.errors.passwordConfirm = null;
-            }
-        },
-        'form.field.info.passwordConfirm'(newValue, oldValue) {
-            if (this.errors.passwordConfirm) {
-                this.errors.passwordConfirm = null;
-            }
-            if (newValue !== this.form.field.info.password) {
-                this.errors.passwordConfirm = ['Kata sandi tidak sesuai!'];
-            } else {
-                this.errors.passwordConfirm = null;
-            }
-        },
-
-        getInitials() {
-            const name = this.form.field.info.instansi_name || '';
-            const parts = name.trim().split(/\s+/);
-            if (parts.length >= 2) {
-                return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
-            } else if (parts.length === 1) {
-                return parts[0].substring(0, 2).toUpperCase();
-            }
-            return 'LB';
-        },
 
         async handleDeleteLogo(type) {
             const confirmDelete = await this.$swal({
@@ -758,6 +704,66 @@ export default {
                     title: 'Kesalahan',
                     text: typeof message === 'string' ? message : 'Terjadi kesalahan saat menghapus logo.',
                 });
+            }
+        }
+    },
+
+    computed: {
+        cPermitted() {
+            return this.menu.permission.create
+        },
+
+        rPermitted() {
+            return this.menu.permission.read
+        },
+
+        uPermitted() {
+            return this.menu.permission.update
+        },
+
+        dPermitted() {
+            return this.menu.permission.delete
+        },
+
+        pPermitted() {
+            return this.menu.permission.print
+        },
+
+        aPermitted() {
+            return this.menu.permission.approve
+        },
+
+        getInitials() {
+            const name = this.form.field.info.instansi_name || '';
+            const parts = name.trim().split(/\s+/);
+            if (parts.length >= 2) {
+                return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+            } else if (parts.length === 1) {
+                return parts[0].substring(0, 2).toUpperCase();
+            }
+            return 'LB';
+        }
+    },
+
+    watch: {
+        'form.field.info.password'(newValue, oldValue) {
+            if (this.errors.password) {
+                this.errors.password = null;
+            }
+            if (newValue !== this.form.field.info.passwordConfirm) {
+                this.errors.passwordConfirm = ['Kata sandi tidak sesuai!'];
+            } else {
+                this.errors.passwordConfirm = null;
+            }
+        },
+        'form.field.info.passwordConfirm'(newValue, oldValue) {
+            if (this.errors.passwordConfirm) {
+                this.errors.passwordConfirm = null;
+            }
+            if (newValue !== this.form.field.info.password) {
+                this.errors.passwordConfirm = ['Kata sandi tidak sesuai!'];
+            } else {
+                this.errors.passwordConfirm = null;
             }
         }
     }
