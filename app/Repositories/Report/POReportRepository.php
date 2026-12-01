@@ -105,12 +105,18 @@ class POReportRepository
 					'a.client_id'
 				);
 
-			if($isDinas['level'] != '6001'){
-				$sql->where('a.provinsi_id', $isDinas['provinsi']);
-			}
+			if($isDinas['status']){
+				// Jika Dinas, filter berdasarkan level
+				if($isDinas['level'] != '6001'){
+					$sql->where('a.provinsi_id', $isDinas['provinsi']);
+				}
 
-			if($isDinas['level'] == '6003'){
-				$sql->where('a.kabupaten_id', $isDinas['kabupaten']);
+				if($isDinas['level'] == '6003'){
+					$sql->where('a.kabupaten_id', $isDinas['kabupaten']);
+				}
+			}else{
+				// Jika bukan Dinas (Sekolah), ambil hanya client sendiri
+				$sql->where('a.client_id', config('app.client_id', ''));
 			}
 
 			$query = $sql->get()->pluck('client_id');
