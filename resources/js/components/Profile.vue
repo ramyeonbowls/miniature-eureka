@@ -42,7 +42,7 @@
                             <div class="col-md-6 mb-4">
                                 <label for="name" class="form-label">Logo Besar</label>
                                 <br>
-                                <div v-if="form.field.logo.big && form.field.logo.big !== '/storage/images/logo/logo.png'" class="mb-2">
+                                <div v-if="form.field.logo.big" class="mb-2">
                                     <img :src="form.field.logo.big + '?'+ Math.floor(Math.random() * (999 - 100 + 1)) + 100" height="100px" />
                                     <br>
                                     <button type="button" class="btn btn-sm btn-danger mt-2" @click="handleDeleteLogo('big')">Hapus Logo Besar</button>
@@ -59,7 +59,7 @@
                             <div class="col-md-6 mb-4">
                                 <label for="name" class="form-label">Logo Kecil</label>
                                 <br>
-                                <div v-if="form.field.logo.small && form.field.logo.small !== '/storage/images/logo/logo_small.png'" class="mb-2">
+                                <div v-if="form.field.logo.small" class="mb-2">
                                     <img :src="form.field.logo.small + '?'+ Math.floor(Math.random() * (999 - 100 + 1)) + 100" height="100px" />
                                     <br>
                                     <button type="button" class="btn btn-sm btn-danger mt-2" @click="handleDeleteLogo('small')">Hapus Logo Kecil</button>
@@ -331,8 +331,8 @@ export default {
             form:{
                 field:{
                     logo:{
-                        small: '/storage/images/logo/logo_small.png',
-                        big: '/storage/images/logo/logo.png',
+                        small: null,
+                        big: null,
                         newsmall: '',
                         newbig: ''
                     },
@@ -365,8 +365,8 @@ export default {
 
                 this.$swal({
                     icon: 'error',
-                    title: 'Invalid Image',
-                    text: 'The image exceeds the maximum dimensions of 1500x510 pixels.'
+                    title: 'Gambar Tidak Valid',
+                    text: 'Gambar melebihi ukuran maksimal 1500x510 piksel.'
                 });
             },
             onupdatefiles: (fileItems) => {
@@ -392,8 +392,8 @@ export default {
 
                 this.$swal({
                     icon: 'error',
-                    title: 'Invalid Image',
-                    text: 'The image exceeds the maximum dimensions of 510x510 pixels.'
+                    title: 'Gambar Tidak Valid',
+                    text: 'Gambar melebihi ukuran maksimal 510x510 piksel.'
                 });
             },
             onupdatefiles: (fileItems) => {
@@ -442,7 +442,20 @@ export default {
                 .get('/setting/profile')
                 .then((response) => {
                     loader.hide();
-                    this.form.field.info = response.data
+                    this.form.field.info = response.data;
+                    
+                    // Set logo from database
+                    if (response.data.logo) {
+                        this.form.field.logo.big = '/storage/images/logo/logo.png';
+                    } else {
+                        this.form.field.logo.big = null;
+                    }
+                    
+                    if (response.data.logo_small) {
+                        this.form.field.logo.small = '/storage/images/logo/logo_small.png';
+                    } else {
+                        this.form.field.logo.small = null;
+                    }
                 })
                 .catch((e) => {
                     loader.hide();
@@ -521,7 +534,7 @@ export default {
                 .then((response) => {
                     loader.hide();
                     this.$swal({
-                        title: 'Update Logo',
+                        title: 'Logo Diperbarui',
                         text: response.data,
                         icon: 'success',
                     }).then(() => location.reload());
