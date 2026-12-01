@@ -49,7 +49,7 @@
                                 </div>
                                 <div v-else class="mb-2">
                                     <div class="avatar avatar-lg" style="width: 100px; height: 100px;">
-                                        <span>{{ getInitials() }}</span>
+                                        <span>{{ getInitials }}</span>
                                     </div>
                                 </div>
                                 <div class="form-group mt-2">
@@ -66,7 +66,7 @@
                                 </div>
                                 <div v-else class="mb-2">
                                     <div class="avatar avatar-lg" style="width: 100px; height: 100px;">
-                                        <span>{{ getInitials() }}</span>
+                                        <span>{{ getInitials }}</span>
                                     </div>
                                 </div>
                                 <div class="form-group mt-2">
@@ -691,11 +691,20 @@ export default {
                 });
 
                 loader.hide();
+                
+                // Update state langsung
+                if (type === 'big') {
+                    this.form.field.logo.big = null;
+                } else {
+                    this.form.field.logo.small = null;
+                }
+                this.$forceUpdate();
+                
                 this.$swal({
                     title: 'Berhasil',
                     text: `Logo ${type === 'big' ? 'besar' : 'kecil'} berhasil dihapus.`,
                     icon: 'success',
-                }).then(() => location.reload());
+                });
             } catch (error) {
                 loader.hide();
                 const message = error.response?.data || 'Gagal menghapus logo.';
