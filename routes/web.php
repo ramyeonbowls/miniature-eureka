@@ -105,6 +105,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
                         Route::apiResource('video-mst', VideoMasterController::class);
 
                         Route::post('profile/logo', [\App\Http\Controllers\Core\Setting\ProfileMasterController::class, 'uploadLogo']);
+                        Route::delete('profile/logo', [\App\Http\Controllers\Core\Setting\ProfileMasterController::class, 'deleteLogo']);
                         Route::apiResource('profile', \App\Http\Controllers\Core\Setting\ProfileMasterController::class);
                         Route::apiResource('appparam', ParameterController::class);
                         Route::apiResource('profile-teacher', \App\Http\Controllers\Core\Setting\ProfileTeacherMasterController::class);

@@ -2,7 +2,15 @@
     <aside id="member-sidebar" class="member-sidebar offcanvas offcanvas-xl offcanvas-start" tabindex="-1" aria-labelledby="member-sidebar-title">
         <div class="sidebar-brand">
             <router-link to="/" class="brand-link">
-                <img :src="'/storage/images/logo/logo.png?' + Math.floor(Math.random() * (999 - 100 + 1)) + 100" alt="" class="brand-logo" data-bs-dismiss="offcanvas">
+                <img 
+                    :src="'/storage/images/logo/logo.png?' + Math.floor(Math.random() * (999 - 100 + 1)) + 100" 
+                    alt="" 
+                    class="brand-logo" 
+                    data-bs-dismiss="offcanvas"
+                    @error="handleLogoBigError"
+                    v-if="hasLogoBig"
+                />
+                <span v-else class="brand-initials">{{ getAppInitials() }}</span>
                 <span class="brand-copy" data-bs-dismiss="offcanvas">
                     <strong id="member-sidebar-title">{{ appname }}</strong>
                     <small>Perpustakaan Digital</small>
@@ -81,7 +89,13 @@
                 <i class="bi bi-list" aria-hidden="true"></i>
             </button>
             <router-link to="/" class="mobile-brand d-xl-none" aria-label="Beranda">
-                <img :src="'/storage/images/logo/logo_small.png?' + Math.floor(Math.random() * (999 - 100 + 1)) + 100" alt="">
+                <img 
+                    :src="'/storage/images/logo/logo_small.png?' + Math.floor(Math.random() * (999 - 100 + 1)) + 100" 
+                    alt=""
+                    @error="handleLogoSmallError"
+                    v-if="hasLogoSmall"
+                />
+                <span v-else class="mobile-brand-initials">{{ getAppInitials() }}</span>
             </router-link>
             <div class="topbar-context">
                 <span class="topbar-kicker">PERPUSTAKAAN DIGITAL</span>
@@ -140,7 +154,9 @@ export default {
     data() {
         return {
             user: {},
-            searchQuery: ''
+            searchQuery: '',
+            hasLogoBig: true,
+            hasLogoSmall: true
         }
     },
 
@@ -163,6 +179,25 @@ export default {
                 this.searchQuery = '';
             }
         },
+
+        getAppInitials() {
+            const name = this.appname || 'Lib Book';
+            const parts = name.trim().split(/\s+/);
+            if (parts.length >= 2) {
+                return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+            } else if (parts.length === 1) {
+                return parts[0].substring(0, 2).toUpperCase();
+            }
+            return 'LB';
+        },
+
+        handleLogoBigError() {
+            this.hasLogoBig = false;
+        },
+
+        handleLogoSmallError() {
+            this.hasLogoSmall = false;
+        }
     },
 
     computed: {},

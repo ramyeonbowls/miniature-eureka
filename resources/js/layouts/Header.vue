@@ -19,7 +19,12 @@
                             </div>
                             <div class="user-img d-flex align-items-center">
                                 <div class="avatar avatar-md">
-                                    <img :src="'/storage/images/logo/logo_small.png?' + Math.floor(Math.random() * (999 - 100 + 1)) + 100" />
+                                    <img 
+                                        :src="'/storage/images/logo/logo_small.png?' + Math.floor(Math.random() * (999 - 100 + 1)) + 100" 
+                                        @error="handleLogoError"
+                                        v-if="hasLogo"
+                                    />
+                                    <span v-else class="avatar-initials">{{ getAppInitials() }}</span>
                                 </div>
                             </div>
                         </div>
@@ -57,24 +62,18 @@ export default {
 
     name: 'headerItems',
 
+    data() {
+        return {
+            hasLogo: true,
+            appName: ''
+        }
+    },
+
     mounted() {
-        // this.userinfo()
+        this.getAppName()
     },
 
     methods: {
-        // userinfo() {
-        //     this.user = {}
-
-        //     window.axios
-        //         .get('/userinfo')
-        //         .then((response) => {
-        //             this.user = response.data
-        //         })
-        //         .catch((e) => {
-        //             console.error(e)
-        //         })
-        // },
-
         logout() {
 			let loader = this.$loading.show();
             window.axios.post('/logout').then((e) => {
@@ -82,6 +81,31 @@ export default {
                 window.location = '/admin'
             })
         },
+
+        getAppName() {
+            window.axios.get('/userinfo')
+                .then((response) => {
+                    this.appName = response.data.appname || 'LB'
+                })
+                .catch(() => {
+                    this.appName = 'LB'
+                })
+        },
+
+        getAppInitials() {
+            const name = this.appName || 'Lib Book';
+            const parts = name.trim().split(/\s+/);
+            if (parts.length >= 2) {
+                return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+            } else if (parts.length === 1) {
+                return parts[0].substring(0, 2).toUpperCase();
+            }
+            return 'LB';
+        },
+
+        handleLogoError() {
+            this.hasLogo = false;
+        }
     },
 
     computed: {},

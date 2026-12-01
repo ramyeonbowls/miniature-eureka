@@ -337,4 +337,49 @@ class ProfileMasterController extends Controller
 
         $logs->write(__FUNCTION__, "STOP\r\n");
     }
+
+    public function deleteLogo(Request $request): JsonResponse
+    {
+        if (auth()->user()->role !== 'admin') {
+            return response()->json('Hanya admin yang dapat menghapus logo.', 403);
+        }
+
+        $request->validate([
+            'type' => 'required|in:big,small,all'
+        ]);
+
+        $logoDirectory = public_path('storage/images/logo');
+        $type = $request->input('type');
+        $deleted = false;
+
+        try {
+            if ($type === 'big' || $type === 'all') {
+                $bigLogoPath = $logoDirectory . DIRECTORY_SEPARATOR . 'logo.png';
+                if (File::exists($bigLogoPath)) {
+                    File::delete($bigLogoPath);
+                    $deleted = true;
+                }
+            }
+
+            if ($type === 'small' || $type === 'all') {
+                $smallLogoPath = $logoDirectory . DIRECTORY_SEPARATOR . 'logo_small.png';
+                $faviconPath = $logoDirectory . DIRECTORY_SEPARATOR . 'favicon.png';
+                if (File::exists($smallLogoPath)) {
+                    File::delete($smallLogoPath);
+                }
+                if (File::exists($faviconPath)) {
+                    File::delete($faviconPath);
+                }
+                $deleted = true;
+            }
+
+            if (!$deleted) {
+                return response()->json('Logo tidak ditemukan.', 404);
+            }
+
+            return response()->json('Logo berhasil dihapus.', 200);
+        } catch (Throwable $th) {
+            return response()->json('Gagal menghapus logo: ' . $th->getMessage(), 500);
+        }
+    }
 }

@@ -3,7 +3,16 @@
         <div class="sidebar-header position-relative">
             <div class="d-flex justify-content-between align-items-center">
                 <div class="logo">
-                    <a href="/admin"><img :src="'/storage/images/logo/logo.png?' + Math.floor(Math.random() * (999 - 100 + 1)) + 100" alt="Logo" srcset="" /></a>
+                    <a href="/admin">
+                        <img 
+                            :src="'/storage/images/logo/logo.png?' + Math.floor(Math.random() * (999 - 100 + 1)) + 100" 
+                            alt="Logo" 
+                            srcset=""
+                            @error="handleLogoError"
+                            v-if="hasLogo"
+                        />
+                        <span v-else class="sidebar-initials">{{ getAppInitials() }}</span>
+                    </a>
                 </div>
                 <div class="theme-toggle d-flex gap-2 align-items-center mt-2">
                     <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" role="img" class="iconify iconify--system-uicons" width="20" height="20" preserveAspectRatio="xMidYMid meet" viewBox="0 0 21 21">
@@ -69,11 +78,14 @@ export default {
     data() {
         return {
             webmenus: [],
+            hasLogo: true,
+            appName: ''
         }
     },
 
     mounted() {
         this.myWebMenu()
+        this.getAppName()
     },
 
     methods: {
@@ -93,6 +105,32 @@ export default {
                         }
                     }, 1000)
                 })
+        },
+
+        getAppName() {
+            window.axios.get('/userinfo')
+                .then((response) => {
+                    this.appName = response.data.appname || 'LB'
+                })
+                .catch(() => {
+                    this.appName = 'LB'
+                })
+        },
+
+        getAppInitials() {
+            const name = this.appName || 'Lib Book';
+            const parts = name.trim().split(/\s+/);
+            if (parts.length >= 2) {
+                return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+            } else if (parts.length === 1) {
+                return parts[0].substring(0, 2).toUpperCase();
+            }
+            return 'LB';
+        },
+
+        handleLogoError() {
+            this.hasLogo = false;
+        }
                 .catch((e) => {
                     console.error(e)
                 })

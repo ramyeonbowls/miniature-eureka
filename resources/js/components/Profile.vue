@@ -41,14 +41,34 @@
                         <div class="row">
                             <div class="col-md-6 mb-4">
                                 <label for="name" class="form-label">Logo Besar</label>
-                                <br><img :src="form.field.logo.big + '?'+ Math.floor(Math.random() * (999 - 100 + 1)) + 100" height="100px" v-if="form.field.logo.small" />
+                                <br>
+                                <div v-if="form.field.logo.big && form.field.logo.big !== '/storage/images/logo/logo.png'" class="mb-2">
+                                    <img :src="form.field.logo.big + '?'+ Math.floor(Math.random() * (999 - 100 + 1)) + 100" height="100px" />
+                                    <br>
+                                    <button type="button" class="btn btn-sm btn-danger mt-2" @click="handleDeleteLogo('big')">Hapus Logo Besar</button>
+                                </div>
+                                <div v-else class="mb-2">
+                                    <div class="avatar avatar-lg" style="width: 100px; height: 100px;">
+                                        <span>{{ getInitials() }}</span>
+                                    </div>
+                                </div>
                                 <div class="form-group mt-2">
                                     <input type="file" class="logo-big" />
                                 </div>
                             </div>
                             <div class="col-md-6 mb-4">
                                 <label for="name" class="form-label">Logo Kecil</label>
-                                <br><img :src="form.field.logo.small + '?'+ Math.floor(Math.random() * (999 - 100 + 1)) + 100" height="100px" v-if="form.field.logo.small" />
+                                <br>
+                                <div v-if="form.field.logo.small && form.field.logo.small !== '/storage/images/logo/logo_small.png'" class="mb-2">
+                                    <img :src="form.field.logo.small + '?'+ Math.floor(Math.random() * (999 - 100 + 1)) + 100" height="100px" />
+                                    <br>
+                                    <button type="button" class="btn btn-sm btn-danger mt-2" @click="handleDeleteLogo('small')">Hapus Logo Kecil</button>
+                                </div>
+                                <div v-else class="mb-2">
+                                    <div class="avatar avatar-lg" style="width: 100px; height: 100px;">
+                                        <span>{{ getInitials() }}</span>
+                                    </div>
+                                </div>
                                 <div class="form-group mt-2">
                                     <input type="file" class="logo-small" />
                                 </div>
@@ -679,6 +699,52 @@ export default {
                 this.errors.passwordConfirm = ['Kata sandi tidak sesuai!'];
             } else {
                 this.errors.passwordConfirm = null;
+            }
+        },
+
+        getInitials() {
+            const name = this.form.field.info.instansi_name || '';
+            const parts = name.trim().split(/\s+/);
+            if (parts.length >= 2) {
+                return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+            } else if (parts.length === 1) {
+                return parts[0].substring(0, 2).toUpperCase();
+            }
+            return 'LB';
+        },
+
+        async handleDeleteLogo(type) {
+            const confirmDelete = await this.$swal({
+                title: 'Hapus Logo?',
+                text: `Apakah Anda yakin ingin menghapus logo ${type === 'big' ? 'besar' : 'kecil'}?`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Hapus',
+                cancelButtonText: 'Batal'
+            });
+
+            if (!confirmDelete.isConfirmed) return;
+
+            let loader = this.$loading.show();
+            try {
+                await axios.delete('/setting/profile/logo', {
+                    data: { type: type }
+                });
+
+                loader.hide();
+                this.$swal({
+                    title: 'Berhasil',
+                    text: `Logo ${type === 'big' ? 'besar' : 'kecil'} berhasil dihapus.`,
+                    icon: 'success',
+                }).then(() => location.reload());
+            } catch (error) {
+                loader.hide();
+                const message = error.response?.data || 'Gagal menghapus logo.';
+                this.$swal({
+                    icon: 'error',
+                    title: 'Kesalahan',
+                    text: typeof message === 'string' ? message : 'Terjadi kesalahan saat menghapus logo.',
+                });
             }
         }
     }
