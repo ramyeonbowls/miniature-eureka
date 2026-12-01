@@ -131,10 +131,6 @@ export default {
         handleLogoError() {
             this.hasLogo = false;
         }
-                .catch((e) => {
-                    console.error(e)
-                })
-        },
     },
 
     computed: {},
