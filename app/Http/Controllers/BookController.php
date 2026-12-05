@@ -36,6 +36,28 @@ class BookController extends Controller
         return view('readbook');
     }
 
+    public function readerInfo(Request $request)
+    {
+        $book = DB::table('tmapping_book as a')
+            ->join('tbook as b', 'a.book_id', '=', 'b.book_id')
+            ->where('a.client_id', $this->client_id)
+            ->where('a.book_id', $request->query('token'))
+            ->select('b.title', 'b.writer')
+            ->first();
+
+        abort_if(!$book, 404);
+
+        $applicationName = DB::table('tclient')
+            ->where('client_id', $this->client_id)
+            ->value('application_name');
+
+        return response()->json([
+            'title' => $book->title,
+            'writer' => $book->writer,
+            'application_name' => $applicationName,
+        ]);
+    }
+
     /**
      * Show the application dashboard.
      *

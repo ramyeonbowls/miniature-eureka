@@ -136,6 +136,34 @@ class HomeDiscoveryTest extends TestCase
         }
     }
 
+    public function test_reader_information_uses_the_current_library_and_book(): void
+    {
+        $this->withoutMiddleware();
+        $this->seedDiscoveryBooks();
+        Schema::create('tclient', function (Blueprint $table) {
+            $table->string('client_id');
+            $table->string('application_name');
+        });
+        DB::table('tclient')->insert([
+            ['client_id' => 'library-a', 'application_name' => 'Perpustakaan A'],
+            ['client_id' => 'library-b', 'application_name' => 'Perpustakaan B'],
+        ]);
+
+        $this->getJson('/book-reader-info?token=book-1')
+            ->assertOk()
+            ->assertJsonPath('title', 'Buku Satu')
+            ->assertJsonPath('writer', 'Ayu')
+            ->assertJsonPath('application_name', 'Perpustakaan A');
+        $this->getJson('/book-reader-info?token=book-4')->assertNotFound();
+        $this->getJson('/book-reader-info')->assertNotFound();
+    }
+
+    public function test_reader_information_requires_authentication(): void
+    {
+        config(['session.driver' => 'array']);
+        $this->getJson('/book-reader-info?token=book-1')->assertUnauthorized();
+    }
+
     private function seedDiscoveryBooks(): void
     {
         DB::table('tbook_category')->insert([
