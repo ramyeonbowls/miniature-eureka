@@ -3,10 +3,11 @@
         <div class="library-footer-inner">
             <div class="footer-grid">
                 <div class="footer-brand">
-                    <router-link to="/" class="footer-logo-link" :aria-label="appname || 'Beranda'">
-                        <img v-if="hasLogo" src="/storage/images/logo/logo.png" :alt="appname" class="footer-logo" @error="hasLogo = false">
-                        <strong v-else>{{ appname }}</strong>
+                    <router-link v-if="hasLogo" to="/" class="footer-logo-link" :aria-label="appname || 'Beranda'">
+                        <img src="/storage/images/logo/logo.png" :alt="appname" class="footer-logo" @error="hasLogo = false">
                     </router-link>
+                    <strong class="footer-app-name">{{ appname }}</strong>
+                    <span v-if="settings.public_slogan" class="footer-slogan">{{ settings.public_slogan }}</span>
                     <p v-if="settings.public_description">{{ settings.public_description }}</p>
                 </div>
                 <div class="footer-column">
@@ -23,7 +24,7 @@
                     <h2>Informasi</h2>
                     <p v-if="profile.address" class="footer-address"><i class="bi bi-geo-alt" aria-hidden="true"></i><span>{{ profile.address }}</span></p>
                     <router-link v-if="isAuthenticated" to="/history-pinjaman">Riwayat Pinjaman</router-link>
-                    <router-link :to="isAuthenticated ? '/profile' : { name: 'mlogin' }">{{ isAuthenticated ? 'Akun Saya' : 'Masuk' }}</router-link>
+                    <router-link v-if="isAuthenticated" to="/profile">Akun Saya</router-link>
                 </div>
                 <div v-if="socialLinks.length || contactLinks.length" class="footer-column">
                     <template v-if="socialLinks.length">
@@ -119,6 +120,20 @@ export default {
     max-height: 85px;
     object-fit: contain;
     object-position: left center;
+}
+.footer-app-name,
+.footer-slogan {
+    display: block;
+}
+.footer-app-name {
+    margin-top: .9rem;
+    font-size: 1rem;
+    font-weight: 800;
+}
+.footer-slogan {
+    margin-top: .2rem;
+    color: var(--member-accent-dark, #174b3d);
+    font-size: .8rem;
 }
 .footer-brand p {
     max-width: 330px;

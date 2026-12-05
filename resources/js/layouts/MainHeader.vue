@@ -1,7 +1,7 @@
 <template>
-    <aside id="member-sidebar" class="member-sidebar offcanvas offcanvas-xl offcanvas-start" tabindex="-1" aria-labelledby="member-sidebar-title">
+    <aside id="member-sidebar" class="member-sidebar offcanvas offcanvas-xl offcanvas-start" tabindex="-1" aria-label="Navigasi utama">
         <div class="sidebar-brand">
-            <router-link to="/" class="brand-link">
+            <router-link to="/" class="brand-link" :aria-label="appname || 'Beranda'">
                 <img 
                     :src="'/storage/images/logo/logo.png?' + Math.floor(Math.random() * (999 - 100 + 1)) + 100" 
                     alt="" 
@@ -11,10 +11,6 @@
                     v-if="hasLogoBig"
                 />
                 <span v-else class="brand-initials">{{ getAppInitials() }}</span>
-                <span class="brand-copy" data-bs-dismiss="offcanvas">
-                    <strong id="member-sidebar-title">{{ appname }}</strong>
-                    <small>Perpustakaan Digital</small>
-                </span>
             </router-link>
             <button type="button" class="sidebar-close d-xl-none" data-bs-dismiss="offcanvas" aria-label="Tutup navigasi">
                 <i class="bi bi-x-lg" aria-hidden="true"></i>
@@ -88,7 +84,7 @@
             <button class="sidebar-toggle d-xl-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#member-sidebar" aria-controls="member-sidebar" aria-label="Buka navigasi">
                 <i class="bi bi-list" aria-hidden="true"></i>
             </button>
-            <router-link to="/" class="mobile-brand d-xl-none" aria-label="Beranda">
+            <router-link to="/" class="mobile-brand d-xl-none" :aria-label="appname || 'Beranda'">
                 <img 
                     :src="'/storage/images/logo/logo_small.png?' + Math.floor(Math.random() * (999 - 100 + 1)) + 100" 
                     alt=""
@@ -97,9 +93,9 @@
                 />
                 <span v-else class="mobile-brand-initials">{{ getAppInitials() }}</span>
             </router-link>
-            <div v-if="['mlogin', 'mregister'].includes($route.name)" class="topbar-context d-none d-xl-grid">
-                <span class="topbar-kicker">PERPUSTAKAAN DIGITAL</span>
+            <div class="topbar-context">
                 <strong>{{ appname }}</strong>
+                <span v-if="slogan" class="topbar-slogan">{{ slogan }}</span>
             </div>
         </div>
 
@@ -109,7 +105,6 @@
                 <input type="search" aria-label="Cari judul, penulis, atau ISBN" placeholder="Cari judul, penulis, ISBN" v-model="searchQuery" @keypress.enter="searchBooks">
                 <button type="button" @click="searchBooks" aria-label="Cari"><i class="bi bi-arrow-return-left" aria-hidden="true"></i></button>
             </div>
-            <span v-if="slogan" class="topbar-slogan">{{ slogan }}</span>
             <button type="button" class="mobile-search-trigger d-md-none" data-bs-toggle="modal" data-bs-target="#search-modal" aria-label="Cari buku">
                 <i class="bi bi-search" aria-hidden="true"></i>
             </button>
@@ -558,29 +553,19 @@ export default {
 }
 
 .brand-logo {
-    width: 42px;
-    height: 42px;
+    width: auto;
+    max-width: 180px;
+    height: 52px;
     object-fit: contain;
+    object-position: left center;
 }
 
-.brand-copy,
 .account-copy {
     display: grid;
     min-width: 0;
     gap: .12rem;
 }
 
-.brand-copy strong {
-    overflow: hidden;
-    color: var(--sidebar-ink);
-    font-family: 'Libre Franklin', sans-serif;
-    font-size: .9rem;
-    font-weight: 800;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.brand-copy small,
 .account-copy small {
     color: var(--sidebar-muted);
     font-size: .72rem;
@@ -853,25 +838,18 @@ export default {
 }
 
 .topbar-slogan {
-    color: #43564b;
-    font-size: .82rem;
-    font-weight: 700;
+    overflow: hidden;
+    color: #75817a;
+    font-size: .75rem;
     line-height: 1.35;
-    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .topbar-context {
     display: grid;
     min-width: 0;
     gap: .12rem;
-}
-
-.topbar-kicker {
-    color: #75817a;
-    font-size: .66rem;
-    font-weight: 800;
-    letter-spacing: .13em;
-    text-transform: uppercase;
 }
 
 .topbar-context strong {
@@ -969,14 +947,12 @@ export default {
     border-color: #35423b;
 }
 
-:global(html[data-bs-theme="dark"] .brand-copy strong),
 :global(html[data-bs-theme="dark"] .topbar-context strong),
 :global(html[data-bs-theme="dark"] .account-copy strong),
 :global(html[data-bs-theme="dark"] .sidebar-group-label) {
     color: #e9eee9;
 }
 
-:global(html[data-bs-theme="dark"] .topbar-kicker),
 :global(html[data-bs-theme="dark"] .topbar-slogan),
 :global(html[data-bs-theme="dark"] .sidebar-group-label i) {
     color: #aab6af;
@@ -1064,21 +1040,11 @@ export default {
     }
 
     .topbar-slogan {
-        display: -webkit-box;
-        overflow: hidden;
-        max-width: 48vw;
         font-size: .72rem;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
     }
 
     .topbar-context strong {
-        max-width: 44vw;
         font-size: .84rem;
-    }
-
-    .topbar-kicker {
-        font-size: .58rem;
     }
 }
 

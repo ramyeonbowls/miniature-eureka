@@ -41,20 +41,19 @@
             <div class="popular-book-carousel-shell">
                 <swiper
                     :modules="modules"
-                    :slides-per-view="1.45"
-                    :space-between="14"
+                    :slides-per-view="2.2"
+                    :space-between="10"
                     :breakpoints="swiperBreakpointsPopular"
                     navigation
                     :scrollbar="{ draggable: true }"
-                    :loop="buku_populer.length > 4"
                     class="swiper-container popular-book-carousel"
                 >
-                    <swiper-slide v-for="(buku, index) in buku_populer" :key="buku.isbn" class="popular-book-slide">
+                    <swiper-slide v-for="(buku, index) in buku_populer.slice(0, 6)" :key="buku.isbn" class="popular-book-slide">
                         <router-link :to="{ name: 'detail-buku', params: { idb: buku.isbn } }" class="popular-book-link">
                             <article class="popular-book-card">
                                 <div class="popular-book-cover">
+                                    <span class="popular-book-rank">{{ String(index + 1).padStart(2, '0') }}</span>
                                     <img :src="buku.image.replace('&amp;', '&')" :alt="buku.title" loading="lazy">
-                                    <span class="popular-book-rank">#{{ index + 1 }}</span>
                                 </div>
                                 <div class="popular-book-copy">
                                     <span class="popular-book-writer" :title="buku.writer">{{ buku.writer || 'Penulis tidak diketahui' }}</span>
@@ -398,9 +397,9 @@
                     <h2>SEDANG HANGAT DIPINJAM</h2>
                 </div>
             </div>
-            <div class="discovery-book-grid">
+            <div class="discovery-book-grid" role="region" aria-label="Buku sedang hangat dipinjam" tabindex="0">
                 <router-link
-                    v-for="(book, index) in homeDiscoveries.borrowedBooks.slice(0, 4)"
+                    v-for="(book, index) in homeDiscoveries.borrowedBooks"
                     :key="book.book_id + '-' + book.isbn"
                     :to="{ name: 'detail-buku', params: { idb: book.isbn } }"
                     class="discovery-book-link"
@@ -432,9 +431,9 @@
                     Jelajahi Kategori
                 </router-link>
             </div>
-            <div class="discovery-book-grid">
+            <div class="discovery-book-grid" role="region" aria-label="Buku koleksi unggulan" tabindex="0">
                 <router-link
-                    v-for="book in homeDiscoveries.topCategory.books.slice(0, 4)"
+                    v-for="book in homeDiscoveries.topCategory.books"
                     :key="book.book_id + '-' + book.isbn"
                     :to="{ name: 'detail-buku', params: { idb: book.isbn } }"
                     class="discovery-book-link"
@@ -460,9 +459,9 @@
                 </div>
                 <button type="button" class="btn btn-outline-primary btn-sm" @click="getHomeDiscoveries">Acak Lagi</button>
             </div>
-            <div class="discovery-book-grid">
+            <div class="discovery-book-grid" role="region" aria-label="Buku jelajah pustaka" tabindex="0">
                 <router-link
-                    v-for="book in homeDiscoveries.randomBooks.slice(0, 4)"
+                    v-for="book in homeDiscoveries.randomBooks"
                     :key="book.book_id + '-' + book.isbn"
                     :to="{ name: 'detail-buku', params: { idb: book.isbn } }"
                     class="discovery-book-link"
@@ -488,9 +487,9 @@
                     <p class="discovery-section-intro">Kenali karya-karya {{ homeDiscoveries.topAuthor.name }}.</p>
                 </div>
             </div>
-            <div class="discovery-book-grid">
+            <div class="discovery-book-grid" role="region" aria-label="Buku jejak penulis" tabindex="0">
                 <router-link
-                    v-for="book in homeDiscoveries.topAuthor.books.slice(0, 4)"
+                    v-for="book in homeDiscoveries.topAuthor.books"
                     :key="book.book_id + '-' + book.isbn"
                     :to="{ name: 'detail-buku', params: { idb: book.isbn } }"
                     class="discovery-book-link"
@@ -851,8 +850,8 @@ export default {
             },
             swiperBreakpointsPopular: {
                 480: {
-                    slidesPerView: 2,
-                    spaceBetween: 14
+                    slidesPerView: 2.5,
+                    spaceBetween: 12
                 },
                 700: {
                     slidesPerView: 3,
@@ -861,6 +860,10 @@ export default {
                 1024: {
                     slidesPerView: 4,
                     spaceBetween: 18
+                },
+                1200: {
+                    slidesPerView: 5,
+                    spaceBetween: 16
                 }
             },
             swiperBreakpointsfrasa: {
@@ -891,12 +894,12 @@ export default {
             },
             swiperBreakpointswawasan: {
                 320: {
-                    slidesPerView: 1,
-                    spaceBetween: 20
+                    slidesPerView: 1.15,
+                    spaceBetween: 12
                 },
                 640: {
-                    slidesPerView: 1,
-                    spaceBetween: 20
+                    slidesPerView: 1.5,
+                    spaceBetween: 14
                 },
                 768: {
                     slidesPerView: 1,
@@ -927,11 +930,11 @@ export default {
             },
             swiperBreakpointlayarpenulis: {
                 320: {
-                    slidesPerView: 1,
+                    slidesPerView: 1.15,
                     spaceBetween: 10
                 },
                 640: {
-                    slidesPerView: 1,
+                    slidesPerView: 1.5,
                     spaceBetween: 10
                 },
                 768: {
@@ -1518,7 +1521,7 @@ export default {
     }
 
     .member-home-content > section:first-child {
-        margin-top: .75rem !important;
+        margin-top: clamp(1.75rem, 3vw, 2.75rem) !important;
     }
 
     .editorial-kicker {
@@ -1529,6 +1532,13 @@ export default {
         letter-spacing: .13em;
         line-height: 1.4;
         text-transform: uppercase;
+    }
+
+    .popular-book-section {
+        padding: clamp(1rem, 2vw, 1.5rem);
+        background: var(--member-soft, #edf4ef);
+        border: 1px solid var(--editorial-line, #dfe6df);
+        border-radius: 8px;
     }
 
     .popular-book-carousel-shell {
@@ -1566,8 +1576,8 @@ export default {
     .discovery-book-cover {
         position: relative;
         display: grid;
-        aspect-ratio: 3 / 4;
-        max-height: 300px;
+        aspect-ratio: 4 / 5;
+        max-height: 210px;
         overflow: hidden;
         padding: .9rem;
         place-items: center;
@@ -1650,6 +1660,56 @@ export default {
         border-color: var(--editorial-green, #236b58);
         box-shadow: 0 8px 18px rgba(27, 62, 48, .1);
         transform: translateY(-3px);
+    }
+
+    .popular-book-card {
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+    }
+
+    .popular-book-cover {
+        display: flex;
+        aspect-ratio: 1 / 1;
+        max-height: 210px;
+        gap: .35rem;
+        padding: .8rem;
+        background: var(--editorial-paper);
+        border: 1px solid var(--editorial-line);
+        border-radius: 8px;
+    }
+
+    .popular-book-cover img {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .popular-book-rank {
+        position: static;
+        flex: 0 0 auto;
+        min-width: 0;
+        padding: 0;
+        color: var(--editorial-green);
+        background: transparent;
+        border: 0;
+        font-family: 'Libre Franklin', sans-serif;
+        font-size: clamp(1.8rem, 3vw, 2.8rem);
+        font-weight: 900;
+        line-height: 1;
+    }
+
+    .popular-book-copy {
+        padding: .75rem .1rem .5rem;
+    }
+
+    .popular-book-link:hover .popular-book-card,
+    .popular-book-link:focus-visible .popular-book-card {
+        box-shadow: none;
+    }
+
+    .popular-book-link:hover .popular-book-cover,
+    .popular-book-link:focus-visible .popular-book-cover {
+        border-color: var(--editorial-green);
     }
 
     .discovery-section-intro {
@@ -1928,9 +1988,24 @@ export default {
     }
 
     .discovery-book-grid {
+        --book-grid-gap: clamp(.65rem, 1.6vw, 1.1rem);
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: clamp(.65rem, 1.6vw, 1.1rem);
+        grid-auto-flow: column;
+        grid-auto-columns: calc((100% - 4 * var(--book-grid-gap)) / 5);
+        gap: var(--book-grid-gap);
+        overflow-x: auto;
+        padding: .25rem .1rem .75rem;
+        scroll-snap-type: x proximity;
+        scrollbar-width: thin;
+    }
+
+    .discovery-book-grid:focus-visible {
+        outline: 2px solid var(--editorial-green);
+        outline-offset: 3px;
+    }
+
+    .discovery-book-link {
+        scroll-snap-align: start;
     }
 
     .book-carousel-slide {
@@ -1948,7 +2023,7 @@ export default {
     .catalog-book-card {
         display: flex;
         height: 100%;
-        min-height: 330px;
+        min-height: 0;
         flex-direction: column;
         overflow: hidden;
         background: var(--editorial-surface);
@@ -1961,7 +2036,8 @@ export default {
         position: relative;
         display: grid;
         aspect-ratio: 4 / 5;
-        min-height: 190px;
+        min-height: 0;
+        max-height: 210px;
         overflow: hidden;
         padding: 1.15rem;
         place-items: center;
@@ -2976,6 +3052,10 @@ export default {
     }
 
     @media (max-width: 991px) {
+        .discovery-book-grid {
+            grid-auto-columns: calc((100% - 2 * var(--book-grid-gap)) / 3.2);
+        }
+
         .headline-layout {
             grid-template-columns: minmax(0, 1.25fr) minmax(220px, .9fr);
             gap: 1.25rem;
@@ -2990,9 +3070,6 @@ export default {
             gap: .6rem;
         }
 
-        .insight-featured {
-            min-height: 320px;
-        }
     }
 
     @media (max-width: 767px) {
@@ -3021,22 +3098,52 @@ export default {
             align-items: flex-start;
         }
 
-        .catalog-book-card {
-            min-height: 285px;
+        .editorial-header h2,
+        .headline-section-heading h2,
+        .editorial-section-heading h2,
+        .review-section-heading h2,
+        .author-section-heading h2,
+        .video-showcase-heading h2,
+        .quote-showcase-heading h2,
+        .humoria-heading h2,
+        .focus-story-heading h2 {
+            font-size: 1.2rem;
         }
 
-        .popular-book-cover,
+        .popular-book-cover {
+            padding: .55rem;
+        }
+
+        .popular-book-rank {
+            font-size: 1.6rem;
+        }
+
+        .popular-book-copy,
+        .discovery-book-copy,
+        .catalog-book-copy {
+            padding: .7rem;
+        }
+
+        .popular-book-copy {
+            padding-inline: .1rem;
+        }
+
+        .popular-book-copy h3,
+        .discovery-book-copy h3,
+        .catalog-book-copy h3 {
+            font-size: .85rem;
+        }
+
         .discovery-book-cover {
             padding: .65rem;
         }
 
         .discovery-book-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: .7rem;
+            --book-grid-gap: .7rem;
+            grid-auto-columns: calc((100% - var(--book-grid-gap)) / 2.2);
         }
 
         .catalog-book-art {
-            min-height: 165px;
             padding: .75rem;
         }
 
@@ -3055,7 +3162,7 @@ export default {
 
         .video-feature-copy h3 {
             margin: .45rem 0;
-            font-size: 1.35rem;
+            font-size: 1.15rem;
         }
 
         .video-description-desktop {
@@ -3076,7 +3183,11 @@ export default {
         }
 
         .headline-feature-image {
-            aspect-ratio: 4 / 3;
+            aspect-ratio: 16 / 9;
+        }
+
+        .headline-feature-copy h3 {
+            font-size: 1.2rem;
         }
 
         .headline-supporting {
@@ -3109,7 +3220,7 @@ export default {
         }
 
         .quote-slide {
-            min-height: 240px;
+            min-height: 180px;
             padding: 1rem;
         }
 
@@ -3153,7 +3264,7 @@ export default {
 
         .author-spotlight-card,
         .author-featured {
-            min-height: 260px;
+            min-height: 220px;
         }
 
         .author-featured .author-portrait {
@@ -3165,7 +3276,11 @@ export default {
         }
 
         .focus-story-card {
-            min-height: 370px;
+            min-height: 270px;
+        }
+
+        .focus-story-copy strong {
+            font-size: 1.25rem;
         }
 
         .focus-story-shade {
