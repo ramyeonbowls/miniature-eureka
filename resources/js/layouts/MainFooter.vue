@@ -1,136 +1,218 @@
 <template>
-    <div class="container">
-        <div class="footer desktop-footer clearfix mb-0 text-muted">
-            <div class="float-start">
-                <p>&copy; 2026 Pustara. All rights reserved.</p>
+    <footer class="library-footer">
+        <div class="library-footer-inner">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <router-link to="/" class="footer-logo-link" :aria-label="appname || 'Beranda'">
+                        <img v-if="hasLogo" src="/storage/images/logo/logo.png" :alt="appname" class="footer-logo" @error="hasLogo = false">
+                        <strong v-else>{{ appname }}</strong>
+                    </router-link>
+                    <p v-if="settings.public_description">{{ settings.public_description }}</p>
+                </div>
+                <div class="footer-column">
+                    <h2>Jelajahi</h2>
+                    <router-link to="/">Beranda</router-link>
+                    <router-link to="/koleksi-buku">Koleksi Buku</router-link>
+                    <router-link :to="{ name: 'artikel', params: { idart: 'TU' } }">Tajuk Utama</router-link>
+                    <router-link :to="{ name: 'artikel', params: { idart: 'WA' } }">Wawasan</router-link>
+                    <router-link :to="{ name: 'artikel', params: { idart: 'RB' } }">Review Buku</router-link>
+                    <router-link v-if="isAuthenticated && (additionalFeatures === 2 || additionalFeatures === 3)" to="/quiz">Quiz</router-link>
+                    <router-link v-if="isAuthenticated && (additionalFeatures === 1 || additionalFeatures === 3)" to="/list-games">Permainan</router-link>
+                </div>
+                <div class="footer-column">
+                    <h2>Informasi</h2>
+                    <p v-if="profile.address" class="footer-address"><i class="bi bi-geo-alt" aria-hidden="true"></i><span>{{ profile.address }}</span></p>
+                    <router-link v-if="isAuthenticated" to="/history-pinjaman">Riwayat Pinjaman</router-link>
+                    <router-link :to="isAuthenticated ? '/profile' : { name: 'mlogin' }">{{ isAuthenticated ? 'Akun Saya' : 'Masuk' }}</router-link>
+                </div>
+                <div v-if="socialLinks.length || contactLinks.length" class="footer-column">
+                    <template v-if="socialLinks.length">
+                        <h2>Media Sosial</h2>
+                        <div class="footer-icon-list">
+                            <a v-for="link in socialLinks" :key="link.label" :href="link.href" :aria-label="link.label" :title="link.label" target="_blank" rel="noopener noreferrer">
+                                <i :class="link.icon" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </template>
+                    <template v-if="contactLinks.length">
+                        <h2 :class="{ 'contact-heading': socialLinks.length }">Kontak</h2>
+                        <div class="footer-icon-list">
+                            <a v-for="link in contactLinks" :key="link.label" :href="link.href" :aria-label="link.label" :title="link.label" :target="link.external ? '_blank' : null" :rel="link.external ? 'noopener noreferrer' : null">
+                                <i :class="link.icon" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </template>
+                </div>
             </div>
-            <div class="float-end">
-                <!-- <p>Under <a href="#">Development</a></p> -->
+            <div class="footer-copyright">
+                &copy; {{ new Date().getFullYear() }}
+                <a href="https://pustakanusantara.id" target="_blank" rel="noopener noreferrer">Pustaka Nusantara</a>. All rights reserved.
             </div>
         </div>
-
-        <nav class="mobile-bottom-nav" aria-label="Navigasi utama">
-            <router-link to="/" class="mobile-nav-link" active-class="is-active" exact-active-class="is-active">
-                <i class="bi bi-house-door" aria-hidden="true"></i>
-                <span>Beranda</span>
-            </router-link>
-            <router-link to="/koleksi-buku" class="mobile-nav-link" :class="{ 'is-active': $route.path.startsWith('/koleksi-buku') || $route.path.startsWith('/detail-buku') || $route.path === '/rent-book' }" active-class="is-active" exact-active-class="is-active">
-                <i class="bi bi-bookshelf" aria-hidden="true"></i>
-                <span>Koleksi</span>
-            </router-link>
-            <router-link :to="{ name: 'artikel', params: { idart: 'TU' } }" class="mobile-nav-link" :class="{ 'is-active': $route.path.startsWith('/artikel') || $route.path.startsWith('/detail-artikel') }" active-class="is-active" exact-active-class="is-active">
-                <i class="bi bi-journal-richtext" aria-hidden="true"></i>
-                <span>Artikel</span>
-            </router-link>
-            <router-link v-if="isAuthenticated" to="/history-pinjaman" class="mobile-nav-link" active-class="is-active" exact-active-class="is-active">
-                <i class="bi bi-bookmark-check" aria-hidden="true"></i>
-                <span>Pinjaman</span>
-            </router-link>
-            <router-link :to="isAuthenticated ? '/profile' : { name: 'mlogin' }" class="mobile-nav-link" active-class="is-active" exact-active-class="is-active">
-                <i :class="isAuthenticated ? 'bi bi-person' : 'bi bi-box-arrow-in-right'" aria-hidden="true"></i>
-                <span>{{ isAuthenticated ? 'Akun' : 'Masuk' }}</span>
-            </router-link>
-        </nav>
-    </div>
+    </footer>
 </template>
 
 <script>
 export default {
     name: 'footerItems',
-
     props: {
-        isAuthenticated: {
-            type: Boolean,
-            required: true
-        }
+        isAuthenticated: { type: Boolean, required: true },
+        additionalFeatures: { type: Number, required: true },
+        appname: { type: String, required: true },
+        profile: { type: Object, required: true },
     },
-
     data() {
-        return {}
+        return { hasLogo: true };
     },
-
-    mounted() {},
-
-    methods: {},
-
-    computed: {},
-}
+    computed: {
+        settings() {
+            return this.profile.settings;
+        },
+        socialLinks() {
+            return [
+                { label: 'Instagram', icon: 'bi bi-instagram', href: this.settings.public_instagram },
+                { label: 'Facebook', icon: 'bi bi-facebook', href: this.settings.public_facebook },
+                { label: 'TikTok', icon: 'bi bi-tiktok', href: this.settings.public_tiktok },
+                { label: 'YouTube', icon: 'bi bi-youtube', href: this.settings.public_youtube },
+            ].filter((link) => /^https?:\/\//i.test(link.href || ''));
+        },
+        contactLinks() {
+            const links = [];
+            if (this.settings.public_email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.settings.public_email)) {
+                links.push({ label: 'Email', icon: 'bi bi-envelope', href: 'mailto:' + this.settings.public_email, external: false });
+            }
+            if (/^[1-9][0-9]{7,14}$/.test(this.settings.public_whatsapp || '')) {
+                links.push({ label: 'WhatsApp', icon: 'bi bi-whatsapp', href: 'https://wa.me/' + this.settings.public_whatsapp, external: true });
+            }
+            return links;
+        },
+    },
+};
 </script>
 
 <style scoped>
-.mobile-bottom-nav {
-    display: none;
+.library-footer {
+    color: var(--member-ink, #202a27);
+    background: var(--member-soft, #edf4ef);
+    border-top: 1px solid var(--member-line, #e4e8e2);
 }
-
-@media (max-width: 1199.98px) {
-    .desktop-footer {
-        display: none;
-    }
-
-    .mobile-bottom-nav {
-        display: grid;
-        grid-auto-columns: minmax(0, 1fr);
-        grid-auto-flow: column;
-        align-items: center;
-        width: 100%;
-        max-width: 720px;
-        min-height: 64px;
-        margin: 0 auto;
-        padding: .35rem .25rem;
-        border: 1px solid rgba(228, 232, 226, .9);
-        border-radius: 20px;
-        background: rgba(255, 255, 255, .96);
-        box-shadow: 0 8px 28px rgba(27, 47, 36, .14);
-        -webkit-backdrop-filter: blur(18px);
-        backdrop-filter: blur(18px);
-    }
-
-    .mobile-nav-link {
-        display: flex;
-        min-width: 0;
-        min-height: 52px;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: .2rem;
-        border-radius: 14px;
-        color: #64716c;
-        font-size: .66rem;
-        font-weight: 700;
-        line-height: 1;
-        text-decoration: none;
-        transition: color .18s ease, background-color .18s ease, transform .18s ease;
-        -webkit-tap-highlight-color: transparent;
-    }
-
-    .mobile-nav-link i {
-        font-size: 1.2rem;
-        line-height: 1;
-    }
-
-    .mobile-nav-link.is-active {
-        color: #236b58;
-        background: #edf4ef;
+.library-footer-inner {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 2.5rem clamp(1.25rem, 3vw, 3rem) 1.25rem;
+}
+.footer-grid {
+    display: grid;
+    grid-template-columns: minmax(200px, 1.6fr) repeat(3, minmax(120px, 1fr));
+    gap: clamp(1.5rem, 3vw, 3rem);
+}
+.footer-logo-link {
+    display: inline-block;
+    max-width: 100%;
+    color: inherit;
+    text-decoration: none;
+}
+.footer-logo {
+    display: block;
+    width: auto;
+    max-width: min(100%, 240px);
+    max-height: 85px;
+    object-fit: contain;
+    object-position: left center;
+}
+.footer-brand p {
+    max-width: 330px;
+    margin: 1rem 0 0;
+    color: var(--member-muted, #64716c);
+    line-height: 1.65;
+    font-size: .88rem;
+}
+.footer-column {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .55rem;
+}
+.footer-column h2 {
+    margin: 0 0 .4rem;
+    color: inherit;
+    font-size: .9rem;
+    font-weight: 800;
+}
+.footer-column > a,
+.footer-address {
+    margin: 0;
+    color: var(--member-muted, #64716c);
+    font-size: .84rem;
+    line-height: 1.5;
+    text-decoration: none;
+}
+.footer-column > a:hover,
+.footer-copyright a:hover {
+    color: var(--member-accent, #236b58);
+    text-decoration: underline;
+}
+.footer-address {
+    display: flex;
+    gap: .5rem;
+    overflow-wrap: anywhere;
+}
+.footer-column h2.contact-heading {
+    margin-top: .9rem;
+}
+.footer-icon-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+.footer-icon-list a {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    color: var(--member-accent-dark, #174b3d);
+    background: var(--member-surface, #fff);
+    border: 1px solid var(--member-line, #dfe6df);
+    border-radius: 4px;
+    font-size: 1.1rem;
+    text-decoration: none;
+    transition: border-color .2s ease, transform .2s ease;
+}
+.footer-icon-list a:hover,
+.footer-icon-list a:focus-visible {
+    border-color: var(--member-accent, #236b58);
+    transform: translateY(-2px);
+}
+.footer-copyright {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--member-line, #dfe6df);
+    color: var(--member-muted, #64716c);
+    font-size: .78rem;
+}
+.footer-copyright a {
+    color: inherit;
+    font-weight: 700;
+}
+@media (max-width: 900px) {
+    .footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
-
-:global(html[data-bs-theme="dark"]) .mobile-bottom-nav {
-    border-color: rgba(53, 66, 59, .95);
-    background: rgba(32, 40, 36, .96);
-    box-shadow: 0 8px 28px rgba(0, 0, 0, .3);
+@media (max-width: 575px) {
+    .library-footer-inner {
+        padding: 2rem 1rem 1.25rem;
+    }
+    .footer-brand {
+        grid-column: 1 / -1;
+    }
+    .footer-grid {
+        gap: 1.5rem 1rem;
+    }
 }
-
-:global(html[data-bs-theme="dark"]) .mobile-nav-link {
-    color: #aab6af;
-}
-
-:global(html[data-bs-theme="dark"]) .mobile-nav-link.is-active {
-    color: #a0dbc1;
-    background: #293a32;
-}
-
 @media (prefers-reduced-motion: reduce) {
-    .mobile-nav-link {
+    .footer-icon-list a {
         transition: none;
     }
 }

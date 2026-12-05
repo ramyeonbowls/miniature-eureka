@@ -97,7 +97,7 @@
                 />
                 <span v-else class="mobile-brand-initials">{{ getAppInitials() }}</span>
             </router-link>
-            <div class="topbar-context">
+            <div v-if="['mlogin', 'mregister'].includes($route.name)" class="topbar-context d-none d-xl-grid">
                 <span class="topbar-kicker">PERPUSTAKAAN DIGITAL</span>
                 <strong>{{ appname }}</strong>
             </div>
@@ -109,6 +109,7 @@
                 <input type="search" aria-label="Cari judul, penulis, atau ISBN" placeholder="Cari judul, penulis, ISBN" v-model="searchQuery" @keypress.enter="searchBooks">
                 <button type="button" @click="searchBooks" aria-label="Cari"><i class="bi bi-arrow-return-left" aria-hidden="true"></i></button>
             </div>
+            <span v-if="slogan" class="topbar-slogan">{{ slogan }}</span>
             <button type="button" class="mobile-search-trigger d-md-none" data-bs-toggle="modal" data-bs-target="#search-modal" aria-label="Cari buku">
                 <i class="bi bi-search" aria-hidden="true"></i>
             </button>
@@ -138,6 +139,10 @@ export default {
             required: true
         },
         appname: {
+            type: String,
+            required: true
+        },
+        slogan: {
             type: String,
             required: true
         },
@@ -842,6 +847,19 @@ export default {
     gap: 1rem;
 }
 
+.topbar-actions {
+    justify-content: flex-end;
+    flex: 1;
+}
+
+.topbar-slogan {
+    color: #43564b;
+    font-size: .82rem;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: right;
+}
+
 .topbar-context {
     display: grid;
     min-width: 0;
@@ -959,6 +977,7 @@ export default {
 }
 
 :global(html[data-bs-theme="dark"] .topbar-kicker),
+:global(html[data-bs-theme="dark"] .topbar-slogan),
 :global(html[data-bs-theme="dark"] .sidebar-group-label i) {
     color: #aab6af;
 }
@@ -1042,6 +1061,15 @@ export default {
     .topbar-start,
     .topbar-actions {
         gap: .45rem;
+    }
+
+    .topbar-slogan {
+        display: -webkit-box;
+        overflow: hidden;
+        max-width: 48vw;
+        font-size: .72rem;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
     }
 
     .topbar-context strong {

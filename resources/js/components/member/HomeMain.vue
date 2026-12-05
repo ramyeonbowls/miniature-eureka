@@ -30,51 +30,48 @@
     </div>
 
     <div class="page-content member-home-content">
-        <section class="editorial-spotlight">
-            <div class="spotlight-lead">
-                <div class="spotlight-header">
-                    <span class="editorial-kicker">Buku populer</span>
-                    <h2>Sorotan koleksi</h2>
+        <section v-if="buku_populer.length" class="popular-book-section">
+            <div class="editorial-header popular-book-heading">
+                <div>
+                    <span class="editorial-kicker">Bacaan pilihan anggota</span>
+                    <h2>BUKU POPULER</h2>
                 </div>
-
-                <div v-if="buku_populer && buku_populer.length" class="lead-book-card">
-                    <router-link :to="{ name: 'detail-buku', params: { idb: buku_populer[0].isbn } }" class="lead-book-link">
-                        <div class="lead-book-cover">
-                            <img :src="buku_populer[0].image.replace('&amp;', '&')" :alt="buku_populer[0].title">
-                        </div>
-                        <div class="lead-book-copy">
-                            <h3>{{ buku_populer[0].title }}</h3>
-                            <p>{{ buku_populer[0].writer }}</p>
-                        </div>
-                    </router-link>
-                </div>
+                <router-link to="/koleksi-buku" class="btn btn-primary btn-sm">Lihat Semua</router-link>
             </div>
-
-            <div class="spotlight-stack">
-                <div class="stack-header">
-                    <span class="editorial-kicker">Buku populer lainnya</span>
-                    <router-link to="/koleksi-buku" class="menu-link text-link">Lihat semua</router-link>
-                </div>
-
-                <div v-if="buku_populer.length > 1" class="mini-book-list">
-                    <router-link v-for="(buku, i) in buku_populer.slice(1, 4)" :key="i" :to="{ name: 'detail-buku', params: { idb: buku.isbn } }" class="mini-book-item">
-                        <div class="mini-book-cover">
-                            <img :src="buku.image.replace('&amp;', '&')" :alt="buku.title">
-                        </div>
-                        <div class="mini-book-copy">
-                            <strong>{{ buku.title }}</strong>
-                            <span>{{ buku.writer }}</span>
-                        </div>
-                    </router-link>
-                </div>
+            <div class="popular-book-carousel-shell">
+                <swiper
+                    :modules="modules"
+                    :slides-per-view="1.45"
+                    :space-between="14"
+                    :breakpoints="swiperBreakpointsPopular"
+                    navigation
+                    :scrollbar="{ draggable: true }"
+                    :loop="buku_populer.length > 4"
+                    class="swiper-container popular-book-carousel"
+                >
+                    <swiper-slide v-for="(buku, index) in buku_populer" :key="buku.isbn" class="popular-book-slide">
+                        <router-link :to="{ name: 'detail-buku', params: { idb: buku.isbn } }" class="popular-book-link">
+                            <article class="popular-book-card">
+                                <div class="popular-book-cover">
+                                    <img :src="buku.image.replace('&amp;', '&')" :alt="buku.title" loading="lazy">
+                                    <span class="popular-book-rank">#{{ index + 1 }}</span>
+                                </div>
+                                <div class="popular-book-copy">
+                                    <span class="popular-book-writer" :title="buku.writer">{{ buku.writer || 'Penulis tidak diketahui' }}</span>
+                                    <h3 :title="buku.title">{{ buku.title }}</h3>
+                                </div>
+                            </article>
+                        </router-link>
+                    </swiper-slide>
+                </swiper>
             </div>
         </section>
 
         <section class="collection-section book-collection-section">
             <div class="section-header editorial-header">
                 <div>
-                    <span class="editorial-kicker">Katalog pilihan</span>
-                    <h2>KOLEKSI BUKU</h2>
+                    <span class="editorial-kicker">Baru ditambahkan</span>
+                    <h2>KOLEKSI BUKU TERBARU</h2>
                 </div>
                 <router-link to="/koleksi-buku" class="btn btn-primary btn-sm">Lihat Semua</router-link>
             </div>
@@ -96,7 +93,7 @@
                         <router-link :to="{ name: 'detail-buku', params: { idb: item.isbn } }" class="catalog-book-link">
                             <article class="catalog-book-card">
                                 <div class="catalog-book-art">
-                                    <img :src="item.image.replace('&amp;', '&')" :alt="item.title">
+                                    <img :src="item.image.replace('&amp;', '&')" :alt="item.title" loading="lazy">
                                     <span class="catalog-book-action">Lihat buku <i class="bi bi-arrow-up-right"></i></span>
                                 </div>
                                 <div class="catalog-book-copy">
@@ -360,6 +357,7 @@
 									<iframe
 										class="d-block w-100"
 										:src="item.file"
+										loading="lazy"
 										frameborder="0"
 										allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
 										allowfullscreen
@@ -393,6 +391,123 @@
 				</div>
 			</div>
 		</section>
+        <section v-if="homeDiscoveries.borrowedBooks.length" class="discovery-section">
+            <div class="editorial-section-heading">
+                <div>
+                    <span class="editorial-kicker">Paling banyak dipinjam 7 hari terakhir</span>
+                    <h2>SEDANG HANGAT DIPINJAM</h2>
+                </div>
+            </div>
+            <div class="discovery-book-grid">
+                <router-link
+                    v-for="(book, index) in homeDiscoveries.borrowedBooks.slice(0, 4)"
+                    :key="book.book_id + '-' + book.isbn"
+                    :to="{ name: 'detail-buku', params: { idb: book.isbn } }"
+                    class="discovery-book-link"
+                >
+                    <article class="discovery-book-card">
+                        <div class="discovery-book-cover">
+                            <img :src="book.image" :alt="book.title" loading="lazy">
+                            <span class="discovery-book-rank">#{{ index + 1 }}</span>
+                        </div>
+                        <div class="discovery-book-copy">
+                            <span class="discovery-book-meta">{{ book.borrow_count }} kali dipinjam</span>
+                            <h3 :title="book.title">{{ book.title }}</h3>
+                            <p>{{ book.writer || 'Penulis tidak diketahui' }}</p>
+                        </div>
+                    </article>
+                </router-link>
+            </div>
+        </section>
+        <section v-if="homeDiscoveries.topCategory && homeDiscoveries.topCategory.books.length" class="discovery-section">
+            <div class="editorial-section-heading">
+                <div>
+                    <span class="editorial-kicker">{{ homeDiscoveries.topCategory.title_count }} judul dalam kategori ini</span>
+                    <h2>KOLEKSI UNGGULAN: {{ homeDiscoveries.topCategory.name }}</h2>
+                </div>
+                <router-link
+                    :to="{ name: 'koleksi-buku', query: { category: homeDiscoveries.topCategory.id } }"
+                    class="btn btn-primary btn-sm"
+                >
+                    Jelajahi Kategori
+                </router-link>
+            </div>
+            <div class="discovery-book-grid">
+                <router-link
+                    v-for="book in homeDiscoveries.topCategory.books.slice(0, 4)"
+                    :key="book.book_id + '-' + book.isbn"
+                    :to="{ name: 'detail-buku', params: { idb: book.isbn } }"
+                    class="discovery-book-link"
+                >
+                    <article class="discovery-book-card">
+                        <div class="discovery-book-cover">
+                            <img :src="book.image" :alt="book.title" loading="lazy">
+                        </div>
+                        <div class="discovery-book-copy">
+                            <span class="discovery-book-meta">{{ homeDiscoveries.topCategory.name }}</span>
+                            <h3 :title="book.title">{{ book.title }}</h3>
+                            <p>{{ book.writer || 'Penulis tidak diketahui' }}</p>
+                        </div>
+                    </article>
+                </router-link>
+            </div>
+        </section>
+        <section v-if="homeDiscoveries.randomBooks.length" class="discovery-section">
+            <div class="editorial-section-heading">
+                <div>
+                    <span class="editorial-kicker">Temukan bacaan yang mungkin terlewat</span>
+                    <h2>JELAJAH PUSTAKA</h2>
+                </div>
+                <button type="button" class="btn btn-outline-primary btn-sm" @click="getHomeDiscoveries">Acak Lagi</button>
+            </div>
+            <div class="discovery-book-grid">
+                <router-link
+                    v-for="book in homeDiscoveries.randomBooks.slice(0, 4)"
+                    :key="book.book_id + '-' + book.isbn"
+                    :to="{ name: 'detail-buku', params: { idb: book.isbn } }"
+                    class="discovery-book-link"
+                >
+                    <article class="discovery-book-card">
+                        <div class="discovery-book-cover">
+                            <img :src="book.image" :alt="book.title" loading="lazy">
+                        </div>
+                        <div class="discovery-book-copy">
+                            <span class="discovery-book-meta">Pilihan acak</span>
+                            <h3 :title="book.title">{{ book.title }}</h3>
+                            <p>{{ book.writer || 'Penulis tidak diketahui' }}</p>
+                        </div>
+                    </article>
+                </router-link>
+            </div>
+        </section>
+        <section v-if="homeDiscoveries.topAuthor && homeDiscoveries.topAuthor.books.length" class="discovery-section author-discovery-section">
+            <div class="editorial-section-heading">
+                <div>
+                    <span class="editorial-kicker">{{ homeDiscoveries.topAuthor.title_count }} judul tersedia</span>
+                    <h2>JEJAK PENULIS</h2>
+                    <p class="discovery-section-intro">Kenali karya-karya {{ homeDiscoveries.topAuthor.name }}.</p>
+                </div>
+            </div>
+            <div class="discovery-book-grid">
+                <router-link
+                    v-for="book in homeDiscoveries.topAuthor.books.slice(0, 4)"
+                    :key="book.book_id + '-' + book.isbn"
+                    :to="{ name: 'detail-buku', params: { idb: book.isbn } }"
+                    class="discovery-book-link"
+                >
+                    <article class="discovery-book-card">
+                        <div class="discovery-book-cover">
+                            <img :src="book.image" :alt="book.title" loading="lazy">
+                        </div>
+                        <div class="discovery-book-copy">
+                            <span class="discovery-book-meta">{{ homeDiscoveries.topAuthor.name }}</span>
+                            <h3 :title="book.title">{{ book.title }}</h3>
+                            <p>{{ book.writer || 'Penulis tidak diketahui' }}</p>
+                        </div>
+                    </article>
+                </router-link>
+            </div>
+        </section>
         <section v-if="news.length>0" class="headline-section">
             <div class="headline-section-heading">
                 <div>
@@ -695,6 +810,12 @@ export default {
             banner: [],
             buku_populer: [],
             buku: [],
+            homeDiscoveries: {
+                borrowedBooks: [],
+                topCategory: null,
+                randomBooks: [],
+                topAuthor: null,
+            },
             audiobuku: [],
             videobuku: [],
             news: [],
@@ -720,8 +841,26 @@ export default {
                     spaceBetween: 10
                 },
                 1024: {
-                    slidesPerView: 6,
+                    slidesPerView: 4,
                     spaceBetween: 10
+                },
+                1280: {
+                    slidesPerView: 5,
+                    spaceBetween: 12
+                }
+            },
+            swiperBreakpointsPopular: {
+                480: {
+                    slidesPerView: 2,
+                    spaceBetween: 14
+                },
+                700: {
+                    slidesPerView: 3,
+                    spaceBetween: 16
+                },
+                1024: {
+                    slidesPerView: 4,
+                    spaceBetween: 18
                 }
             },
             swiperBreakpointsfrasa: {
@@ -812,6 +951,7 @@ export default {
     created(){
         this.getBukuPopuler();
         this.getNewCollection();
+        this.getHomeDiscoveries();
         this.getBanner();
         this.getAllArticle();
         this.getVideo();
@@ -888,6 +1028,23 @@ export default {
             .then((response) => {
                 this.buku_populer = response.data;
                 loader.hide();
+            })
+            .catch((e) => {
+                loader.hide();
+                console.error(e)
+            });
+        },
+
+        getHomeDiscoveries() {
+            return window.axios
+            .get('/getHomeDiscoveries')
+            .then((response) => {
+                this.homeDiscoveries = {
+                    borrowedBooks: response.data.borrowed_books,
+                    topCategory: response.data.top_category,
+                    randomBooks: response.data.random_books,
+                    topAuthor: response.data.top_author,
+                };
             })
             .catch((e) => {
                 console.error(e)
@@ -1364,20 +1521,6 @@ export default {
         margin-top: .75rem !important;
     }
 
-    .editorial-spotlight {
-        display: grid;
-        grid-template-columns: minmax(0, 1.55fr) minmax(260px, .8fr);
-        gap: clamp(1.25rem, 3vw, 2.5rem);
-        margin: 1.25rem 0 2.75rem;
-        padding: clamp(1.25rem, 3vw, 2.2rem);
-        background: var(--member-soft, #edf4ef);
-        border-top: 3px solid var(--member-accent, #236b58);
-    }
-
-    .spotlight-header {
-        margin-bottom: 1.25rem;
-    }
-
     .editorial-kicker {
         display: block;
         color: var(--member-accent-dark, #174b3d);
@@ -1388,138 +1531,139 @@ export default {
         text-transform: uppercase;
     }
 
-    .spotlight-header h2 {
-        margin: .3rem 0 0;
-        font-size: clamp(1.45rem, 2.6vw, 2.25rem);
-        line-height: 1.15;
+    .popular-book-carousel-shell {
+        overflow: hidden;
+        padding: .3rem .1rem 1rem;
     }
 
-    .lead-book-card {
-        min-height: 268px;
-        background: var(--member-surface, #fff);
+    .popular-book-slide {
+        height: auto;
+        padding: 0 .2rem .4rem;
     }
 
-    .lead-book-link {
-        display: grid;
-        grid-template-columns: minmax(165px, 240px) minmax(0, 1fr);
-        align-items: center;
-        min-height: inherit;
-        gap: clamp(1.1rem, 3vw, 2.5rem);
+    .popular-book-link,
+    .discovery-book-link {
+        display: block;
+        height: 100%;
         color: inherit;
         text-decoration: none;
     }
 
-    .lead-book-cover {
-        display: grid;
-        min-height: 268px;
-        padding: 1.1rem;
-        place-items: center;
-        background: var(--member-paper, #f7f7f3);
-    }
-
-    .lead-book-cover img {
-        width: auto;
-        max-width: 100%;
-        height: 220px;
-        object-fit: contain;
-        box-shadow: 8px 9px 0 rgba(35, 52, 43, .09);
-    }
-
-    .lead-book-copy {
-        padding: 1.25rem 1.25rem 1.25rem 0;
-    }
-
-    .lead-book-copy h3 {
-        margin: .65rem 0 .45rem;
-        font-size: clamp(1.25rem, 2.5vw, 2rem);
-        line-height: 1.2;
-    }
-
-    .lead-book-copy p {
-        margin: 0;
-        color: var(--member-muted, #64716c);
-        font-size: .95rem;
-    }
-
-    .spotlight-stack {
-        padding-left: clamp(.25rem, 1vw, 1rem);
-    }
-
-    .stack-header {
+    .popular-book-card,
+    .discovery-book-card {
         display: flex;
-        align-items: center;
-        justify-content: space-between;
-        min-height: 40px;
-        gap: .75rem;
-        margin-bottom: .85rem;
-        border-bottom: 1px solid rgba(37, 54, 45, .2);
-    }
-
-    .text-link {
-        color: var(--member-accent, #236b58);
-        font-size: .83rem;
-        font-weight: 800;
-        text-decoration: none;
-        white-space: nowrap;
-    }
-
-    .mini-book-list {
-        display: grid;
-    }
-
-    .mini-book-item {
-        display: grid;
-        grid-template-columns: 54px minmax(0, 1fr);
-        align-items: center;
-        min-height: 84px;
-        gap: .85rem;
-        padding: .65rem 0;
-        color: inherit;
-        border-bottom: 1px solid rgba(37, 54, 45, .14);
-        text-decoration: none;
-    }
-
-    .mini-book-cover {
-        display: grid;
-        width: 54px;
-        height: 68px;
-        place-items: center;
-        background: var(--member-paper, #f7f7f3);
-    }
-
-    .mini-book-cover img {
-        max-width: 100%;
-        max-height: 64px;
-        object-fit: contain;
-    }
-
-    .mini-book-copy {
-        display: grid;
-        gap: .25rem;
+        height: 100%;
         min-width: 0;
+        flex-direction: column;
+        overflow: hidden;
+        background: var(--editorial-surface, #fff);
+        border: 1px solid var(--editorial-line, #dfe6df);
+        border-radius: 8px;
+        transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
     }
 
-    .mini-book-copy strong {
-        display: -webkit-box;
+    .popular-book-cover,
+    .discovery-book-cover {
+        position: relative;
+        display: grid;
+        aspect-ratio: 3 / 4;
+        max-height: 300px;
         overflow: hidden;
-        color: var(--member-ink, #202a27);
-        font-size: .88rem;
-        line-height: 1.35;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
+        padding: .9rem;
+        place-items: center;
+        background: var(--editorial-paper, #f5f6f1);
     }
 
-    .mini-book-copy span {
+    .popular-book-cover img,
+    .discovery-book-cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        filter: drop-shadow(0 6px 6px rgba(29, 42, 34, .13));
+    }
+
+    .popular-book-rank,
+    .discovery-book-rank {
+        position: absolute;
+        top: .65rem;
+        left: .65rem;
+        min-width: 2rem;
+        padding: .25rem .4rem;
+        color: var(--editorial-green-dark, #174b3d);
+        background: rgba(255, 255, 255, .94);
+        border: 1px solid var(--editorial-line, #dfe6df);
+        border-radius: 4px;
+        font-size: .72rem;
+        font-weight: 800;
+        text-align: center;
+    }
+
+    .popular-book-copy,
+    .discovery-book-copy {
+        display: flex;
+        min-width: 0;
+        flex: 1;
+        flex-direction: column;
+        gap: .3rem;
+        padding: .8rem .85rem .9rem;
+    }
+
+    .popular-book-writer,
+    .discovery-book-meta {
         overflow: hidden;
-        color: var(--member-muted, #64716c);
-        font-size: .78rem;
+        color: var(--editorial-muted, #68756e);
+        font-size: .72rem;
+        font-weight: 700;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
 
-    .mini-book-item:hover strong,
-    .lead-book-link:hover h3 {
-        color: var(--member-accent, #236b58);
+    .popular-book-copy h3,
+    .discovery-book-copy h3 {
+        display: -webkit-box;
+        overflow: hidden;
+        margin: 0;
+        color: var(--editorial-ink, #202a27);
+        font-size: .9rem;
+        font-weight: 800;
+        line-height: 1.4;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    .discovery-book-copy p,
+    .discovery-section-intro {
+        display: -webkit-box;
+        overflow: hidden;
+        margin: 0;
+        color: var(--editorial-muted, #68756e);
+        font-size: .78rem;
+        line-height: 1.45;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    .popular-book-link:hover .popular-book-card,
+    .popular-book-link:focus-visible .popular-book-card,
+    .discovery-book-link:hover .discovery-book-card,
+    .discovery-book-link:focus-visible .discovery-book-card {
+        border-color: var(--editorial-green, #236b58);
+        box-shadow: 0 8px 18px rgba(27, 62, 48, .1);
+        transform: translateY(-3px);
+    }
+
+    .discovery-section-intro {
+        margin-top: .45rem;
+        font-size: .88rem;
+    }
+
+    .discovery-section .editorial-section-heading {
+        align-items: end;
+    }
+
+    .discovery-section .editorial-section-heading .btn {
+        flex: 0 0 auto;
+        margin-bottom: .2rem;
     }
 
     .editorial-header {
@@ -1661,35 +1805,6 @@ export default {
     }
 
     @media (max-width: 767px) {
-        .editorial-spotlight {
-            grid-template-columns: minmax(0, 1fr);
-            gap: 1.5rem;
-            margin-top: .75rem;
-            padding: 1rem;
-        }
-
-        .lead-book-link {
-            grid-template-columns: minmax(105px, 34%) minmax(0, 1fr);
-            gap: .9rem;
-        }
-
-        .lead-book-cover {
-            min-height: 220px;
-            padding: .75rem;
-        }
-
-        .lead-book-cover img {
-            height: 185px;
-        }
-
-        .lead-book-copy {
-            padding: .8rem .8rem .8rem 0;
-        }
-
-        .spotlight-stack {
-            padding-left: 0;
-        }
-
         .editorial-header {
             align-items: flex-start;
         }
@@ -1750,6 +1865,8 @@ export default {
     }
 
     .book-collection-section,
+    .popular-book-section,
+    .discovery-section,
     .video-showcase-section,
     .headline-section,
     .quote-showcase-section,
@@ -1810,6 +1927,12 @@ export default {
         padding: .8rem .1rem 1.4rem;
     }
 
+    .discovery-book-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: clamp(.65rem, 1.6vw, 1.1rem);
+    }
+
     .book-carousel-slide {
         height: auto;
         padding: 0 .55rem;
@@ -1830,7 +1953,7 @@ export default {
         overflow: hidden;
         background: var(--editorial-surface);
         border: 1px solid var(--editorial-line);
-        border-radius: 12px;
+        border-radius: 8px;
         transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
     }
 
@@ -2874,6 +2997,8 @@ export default {
 
     @media (max-width: 767px) {
         .book-collection-section,
+        .popular-book-section,
+        .discovery-section,
         .video-showcase-section,
         .headline-section,
         .quote-showcase-section,
@@ -2898,6 +3023,16 @@ export default {
 
         .catalog-book-card {
             min-height: 285px;
+        }
+
+        .popular-book-cover,
+        .discovery-book-cover {
+            padding: .65rem;
+        }
+
+        .discovery-book-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: .7rem;
         }
 
         .catalog-book-art {

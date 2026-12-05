@@ -137,6 +137,11 @@ export default {
     },
 
     mounted(){
+        const category = this.$route.query.category;
+        if (typeof category === 'string') {
+            this.selectedCategories = [category];
+        }
+
         this.filterBooks();
         this.getCategory();
     },

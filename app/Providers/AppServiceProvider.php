@@ -2,11 +2,13 @@
 
 namespace App\Providers;
 
+use App\PublicLibraryProfile;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\View;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -15,6 +17,19 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        View::composer('layouts.mainapp', function ($view) {
+            $clientId = config('app.client_id', '');
+            $name = DB::table('tclient')->where('client_id', $clientId)->value('application_name');
+            $settings = PublicLibraryProfile::forClient($clientId);
+            $logoPath = public_path('storage/images/logo/logo_small.png');
+
+            $view->with('shareProfile', [
+                'name' => trim((string) $name) ?: config('app.name'),
+                'description' => $settings['public_description'],
+                'image' => is_file($logoPath) ? route('share-image', ['v' => filemtime($logoPath)]) : null,
+            ]);
+        });
+
         $appName = static function (): string {
             $name = DB::table('tclient')
                 ->where('client_id', config('app.client_id'))

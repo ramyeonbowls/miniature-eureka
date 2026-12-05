@@ -7,6 +7,7 @@ use Exception;
 use Throwable;
 use Carbon\Carbon;
 use App\Models\Parameter;
+use App\PublicLibraryProfile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
@@ -56,7 +57,7 @@ class ParameterController extends Controller
                     'a.value',
                 ])
                 ->where('a.client_id', $this->client_id)
-                ->where('a.name', '!=', 'additional_features')
+                ->whereNotIn('a.name', array_merge(['additional_features'], array_keys(PublicLibraryProfile::FIELDS)))
                 ->orderBy('created_at')
                 ->get();
 
@@ -75,8 +76,51 @@ class ParameterController extends Controller
         return response()->json($results, 200);
     }
 
+    public function publicProfile(Request $request): JsonResponse
+    {
+        abort_unless($request->user() && $request->user()->role === 'admin' && $request->user()->client_id === $this->client_id, 403);
+
+        return response()->json(PublicLibraryProfile::forClient($this->client_id));
+    }
+
+    public function updatePublicProfile(Request $request): JsonResponse
+    {
+        abort_unless($request->user() && $request->user()->role === 'admin' && $request->user()->client_id === $this->client_id, 403);
+
+        $values = $request->validate([
+            'public_slogan' => ['present', 'nullable', 'string', 'max:120'],
+            'public_description' => ['present', 'nullable', 'string', 'max:255'],
+            'public_instagram' => ['present', 'nullable', 'string', 'url:http,https', 'max:255'],
+            'public_facebook' => ['present', 'nullable', 'string', 'url:http,https', 'max:255'],
+            'public_tiktok' => ['present', 'nullable', 'string', 'url:http,https', 'max:255'],
+            'public_youtube' => ['present', 'nullable', 'string', 'url:http,https', 'max:255'],
+            'public_email' => ['present', 'nullable', 'email', 'max:255'],
+            'public_whatsapp' => ['present', 'nullable', 'string', 'regex:/^[1-9][0-9]{7,14}$/'],
+        ]);
+
+        DB::transaction(function () use ($values) {
+            foreach (PublicLibraryProfile::FIELDS as $name => $description) {
+                DB::table('tparameter')->updateOrInsert(
+                    ['client_id' => $this->client_id, 'name' => $name],
+                    function ($exists) use ($description, $values, $name) {
+                        $attributes = ['description' => $description, 'value' => $values[$name] ?? '', 'updated_at' => now()];
+                        if (!$exists) {
+                            $attributes['created_at'] = now();
+                        }
+
+                        return $attributes;
+                    }
+                );
+            }
+        });
+
+        return response()->json(['message' => 'Pengaturan tampilan perpustakaan berhasil disimpan.']);
+    }
+
     public function store(Request $request)
     {
+        abort_if(array_intersect(array_keys($request->all()), array_keys(PublicLibraryProfile::FIELDS)), 403);
+
         $logs = new Logs(Arr::last(explode("\\", get_class())) . 'Log');
         $logs->write(__FUNCTION__, 'START');
 

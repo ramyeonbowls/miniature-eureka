@@ -33,6 +33,7 @@ Route::get('/password/success', function (Request $request) {
 })->name('password.success');
 
 Route::middleware('destroy.session')->group(function() {
+    Route::get('/share-image', [App\Http\Controllers\MainController::class, 'shareImage'])->name('share-image');
 	Route::get('/', function () {
 		return view('main');
 	});
@@ -41,8 +42,10 @@ Route::middleware('destroy.session')->group(function() {
     Route::get('/getInfo', [App\Http\Controllers\MainController::class, 'getInfo'])->name('getInfo');
     Route::get('/getDtQuiz', [App\Http\Controllers\MainController::class, 'getDtQuiz'])->name('getDtQuiz');
     Route::get('/getAppInfo', [App\Http\Controllers\MainController::class, 'getAppInfo'])->name('getAppInfo');
+    Route::get('/getPublicLibraryProfile', [App\Http\Controllers\MainController::class, 'getPublicLibraryProfile'])->name('getPublicLibraryProfile');
     Route::get('/getParam', [App\Http\Controllers\MainController::class, 'getParam'])->name('getParam');
     Route::get('/getBukuPopuler', [App\Http\Controllers\MainController::class, 'getBukuPopuler'])->name('getBukuPopuler');
+    Route::get('/getHomeDiscoveries', [App\Http\Controllers\MainController::class, 'getHomeDiscoveries'])->name('getHomeDiscoveries');
     Route::get('/getBook', [App\Http\Controllers\MainController::class, 'getBook'])->name('getBook');
     Route::get('/getBanner', [App\Http\Controllers\MainController::class, 'getBanner'])->name('getBanner');
     Route::get('/getDetail', [App\Http\Controllers\MainController::class, 'getDetail'])->name('getDetail');
@@ -107,6 +110,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
                         Route::post('profile/logo', [\App\Http\Controllers\Core\Setting\ProfileMasterController::class, 'uploadLogo']);
                         Route::delete('profile/logo', [\App\Http\Controllers\Core\Setting\ProfileMasterController::class, 'deleteLogo']);
                         Route::apiResource('profile', \App\Http\Controllers\Core\Setting\ProfileMasterController::class);
+                        Route::get('public-profile', [\App\Http\Controllers\Core\Setting\ParameterController::class, 'publicProfile']);
+                        Route::put('public-profile', [\App\Http\Controllers\Core\Setting\ParameterController::class, 'updatePublicProfile']);
                         Route::apiResource('appparam', ParameterController::class);
                         Route::apiResource('profile-teacher', \App\Http\Controllers\Core\Setting\ProfileTeacherMasterController::class);
                     });

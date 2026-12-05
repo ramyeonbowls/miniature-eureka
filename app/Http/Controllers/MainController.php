@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Logs;
+use App\PublicLibraryProfile;
 use Carbon\Carbon;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
@@ -73,6 +74,12 @@ class MainController extends Controller
             ])
             ->join('tbook as b', 'a.book_id', '=', 'b.book_id')
             ->where('a.client_id', $this->client_id)
+            ->whereExists(function ($query) {
+                $query->selectRaw('1')
+                    ->from('tmapping_book as mapping')
+                    ->whereColumn('mapping.book_id', 'a.book_id')
+                    ->where('mapping.client_id', $this->client_id);
+            })
             ->groupBy([
                 'b.book_id',
                 'b.isbn',
@@ -239,6 +246,146 @@ class MainController extends Controller
 
         return response()->json($results, 200);
     }
+
+    public function getHomeDiscoveries()
+    {
+        $clientId = $this->client_id;
+        $weekStart = Carbon::now()->subDays(7);
+        $now = Carbon::now();
+
+        $booksForClient = function () use ($clientId) {
+            return DB::table('tbook as b')
+                ->select([
+                    'b.book_id',
+                    'b.title',
+                    'b.writer',
+                    'b.cover as image',
+                ])
+                ->selectRaw('MIN(b.isbn) as isbn')
+                ->whereExists(function ($query) use ($clientId) {
+                    $query->selectRaw('1')
+                        ->from('tmapping_book as mapping')
+                        ->whereColumn('mapping.book_id', 'b.book_id')
+                        ->where('mapping.client_id', $clientId);
+                })
+                ->groupBy('b.book_id', 'b.title', 'b.writer', 'b.cover');
+        };
+
+        $formatBooks = function ($books) {
+            return $books->map(function ($book) {
+                $book->image = isset($book->image) && file_exists(public_path('/storage/covers/' . $book->image))
+                    ? '/storage/covers/' . $book->image
+                    : '/storage/covers/default-cover.jpg';
+
+                return $book;
+            })->values();
+        };
+
+        $borrowedBooks = DB::table('trent_book as r')
+            ->join('tbook as b', 'r.book_id', '=', 'b.book_id')
+            ->select([
+                'b.book_id',
+                'b.title',
+                'b.writer',
+                'b.cover as image',
+            ])
+            ->selectRaw('MIN(b.isbn) as isbn, COUNT(*) as borrow_count')
+            ->where('r.client_id', $clientId)
+            ->whereBetween('r.start_date', [$weekStart, $now])
+            ->whereExists(function ($query) use ($clientId) {
+                $query->selectRaw('1')
+                    ->from('tmapping_book as mapping')
+                    ->whereColumn('mapping.book_id', 'r.book_id')
+                    ->where('mapping.client_id', $clientId);
+            })
+            ->groupBy('b.book_id', 'b.title', 'b.writer', 'b.cover')
+            ->orderByDesc('borrow_count')
+            ->limit(8)
+            ->get();
+
+        $borrowedBooks = $formatBooks($borrowedBooks);
+
+        foreach ($borrowedBooks as $book) {
+            $book->borrow_count = (int) $book->borrow_count;
+        }
+
+        $topCategory = DB::table('tbook as b')
+            ->join('tbook_category as c', 'b.category_id', '=', 'c.id')
+            ->select([
+                'c.id',
+                'c.description',
+            ])
+            ->selectRaw('COUNT(DISTINCT b.book_id) as title_count')
+            ->whereExists(function ($query) use ($clientId) {
+                $query->selectRaw('1')
+                    ->from('tmapping_book as mapping')
+                    ->whereColumn('mapping.book_id', 'b.book_id')
+                    ->where('mapping.client_id', $clientId);
+            })
+            ->groupBy('c.id', 'c.description')
+            ->orderByDesc('title_count')
+            ->orderBy('c.description')
+            ->first();
+
+        if ($topCategory) {
+            $topCategoryBooks = $booksForClient()
+                ->where('b.category_id', $topCategory->id)
+                ->orderBy('b.title')
+                ->limit(8)
+                ->get();
+
+            $topCategory = [
+                'id' => $topCategory->id,
+                'name' => $topCategory->description,
+                'title_count' => (int) $topCategory->title_count,
+                'books' => $formatBooks($topCategoryBooks),
+            ];
+        }
+
+        $randomBooks = $formatBooks(
+            $booksForClient()
+                ->inRandomOrder()
+                ->limit(8)
+                ->get()
+        );
+
+        $topAuthor = DB::table('tbook as b')
+            ->select('b.writer')
+            ->selectRaw('COUNT(DISTINCT b.book_id) as title_count')
+            ->whereNotNull('b.writer')
+            ->where('b.writer', '<>', '')
+            ->whereExists(function ($query) use ($clientId) {
+                $query->selectRaw('1')
+                    ->from('tmapping_book as mapping')
+                    ->whereColumn('mapping.book_id', 'b.book_id')
+                    ->where('mapping.client_id', $clientId);
+            })
+            ->groupBy('b.writer')
+            ->orderByDesc('title_count')
+            ->orderBy('b.writer')
+            ->first();
+
+        if ($topAuthor) {
+            $authorBooks = $booksForClient()
+                ->where('b.writer', $topAuthor->writer)
+                ->orderBy('b.title')
+                ->limit(8)
+                ->get();
+
+            $topAuthor = [
+                'name' => $topAuthor->writer,
+                'title_count' => (int) $topAuthor->title_count,
+                'books' => $formatBooks($authorBooks),
+            ];
+        }
+
+        return response()->json([
+            'borrowed_books' => $borrowedBooks,
+            'top_category' => $topCategory,
+            'random_books' => $randomBooks,
+            'top_author' => $topAuthor,
+        ], 200);
+    }
     
     public function getDetail(Request $request)
     {
@@ -305,6 +452,7 @@ class MainController extends Controller
                 $query->selectRaw("CASE WHEN IFNULL(e.book_id, '') = '' THEN 'N' ELSE 'Y' END as rent")
                 ->leftJoin('trent_book as e', function($join) use ($user) {
                     $join->on('b.book_id', '=', 'e.book_id')
+                        ->where('e.client_id', '=', $this->client_id)
                         ->where('e.flag_end', '=', 'N')
                         ->where('e.user_id', '=', $user->id);
                 });
@@ -682,6 +830,54 @@ class MainController extends Controller
         return response()->json($results, 200);
     }
 
+    public function getPublicLibraryProfile()
+    {
+        $client = DB::table('tclient')
+            ->where('client_id', $this->client_id)
+            ->first(['address']);
+
+        return response()->json([
+            'address' => $client->address ?? '',
+            'settings' => PublicLibraryProfile::forClient($this->client_id),
+        ]);
+    }
+
+    public function shareImage()
+    {
+        $logoPath = public_path('storage/images/logo/logo_small.png');
+        abort_unless(is_file($logoPath), 404);
+        abort_unless(extension_loaded('gd'), 500, 'Ekstensi GD diperlukan untuk membuat gambar berbagi.');
+
+        $logo = imagecreatefrompng($logoPath);
+        abort_unless($logo !== false, 500, 'Logo tidak dapat dibaca.');
+        $canvas = imagecreatetruecolor(1200, 630);
+        $background = imagecolorallocate($canvas, 237, 244, 239);
+        $white = imagecolorallocate($canvas, 255, 255, 255);
+        $accent = imagecolorallocate($canvas, 35, 107, 88);
+        imagefill($canvas, 0, 0, $background);
+        imagefilledrectangle($canvas, 0, 0, 1199, 15, $accent);
+        imagefilledrectangle($canvas, 325, 80, 875, 550, $white);
+
+        $width = imagesx($logo);
+        $height = imagesy($logo);
+        $scale = min(380 / $width, 360 / $height);
+        $targetWidth = max(1, (int) round($width * $scale));
+        $targetHeight = max(1, (int) round($height * $scale));
+        imagecopyresampled($canvas, $logo, (int) ((1200 - $targetWidth) / 2), (int) ((630 - $targetHeight) / 2), 0, 0, $targetWidth, $targetHeight, $width, $height);
+
+        ob_start();
+        $written = imagepng($canvas);
+        $image = ob_get_clean();
+        imagedestroy($logo);
+        imagedestroy($canvas);
+        abort_unless($written && $image !== false, 500, 'Gambar berbagi tidak dapat dibuat.');
+
+        return response($image, 200, [
+            'Content-Type' => 'image/png',
+            'Cache-Control' => 'public, max-age=86400',
+        ]);
+    }
+
     public function getParam()
     {
 		$parameter = ['reg_member', 'additional_features'];
@@ -989,6 +1185,7 @@ class MainController extends Controller
                 $query->selectRaw("CASE WHEN IFNULL(e.book_id, '') = '' THEN 'N' ELSE 'Y' END as rent")
                 ->leftJoin('trent_book as e', function($join) use ($user) {
                     $join->on('b.book_id', '=', 'e.book_id')
+                        ->where('e.client_id', '=', $this->client_id)
                         ->where('e.flag_end', '=', 'N')
                         ->where('e.user_id', '=', $user->id);
                 });
@@ -996,8 +1193,11 @@ class MainController extends Controller
                 $query->selectRaw("'N' as rent");
             }
 
-            // $results = $query->where('a.client_id', '=', $this->client_id)
-            $results = $query->where('b.isbn', '=', $isbn)
+            $results = $query->whereExists(function ($mapping) {
+                $mapping->selectRaw('1')->from('tmapping_book as a')
+                    ->whereColumn('a.book_id', 'b.book_id')
+                    ->where('a.client_id', $this->client_id);
+            })->where('b.isbn', '=', $isbn)
             ->first();
 
         if ($results) {
@@ -1077,6 +1277,7 @@ class MainController extends Controller
                 $query->selectRaw("CASE WHEN IFNULL(e.book_id, '') = '' THEN 'N' ELSE 'Y' END as rent")
                 ->leftJoin('trent_book as e', function($join) use ($user) {
                     $join->on('b.book_id', '=', 'e.book_id')
+                        ->where('e.client_id', '=', $this->client_id)
                         ->where('e.flag_end', '=', 'N')
                         ->where('e.user_id', '=', $user->id);
                 });
@@ -1084,8 +1285,11 @@ class MainController extends Controller
                 $query->selectRaw("'N' as rent");
             }
 
-            // $results = $query->where('a.client_id', '=', $this->client_id)
-            $results = $query->where('b.isbn', '=', $isbn)
+            $results = $query->whereExists(function ($mapping) {
+                $mapping->selectRaw('1')->from('tmapping_book as a')
+                    ->whereColumn('a.book_id', 'b.book_id')
+                    ->where('a.client_id', $this->client_id);
+            })->where('b.isbn', '=', $isbn)
             ->first();
 
         if ($results) {

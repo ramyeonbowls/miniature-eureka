@@ -1,7 +1,7 @@
 <template>
     <div id="app-usr">
         <div id="main" class="member-layout" :class="{ 'auth-layout': ['mlogin', 'mregister'].includes($route.name) }">
-            <headerItems :isAuthenticated="isAuthenticated" :name="user.name" :avatar="user.avatar" :appname="appname" :register="param.register" :additional_features="param.additional_features"></headerItems>
+            <headerItems :isAuthenticated="isAuthenticated" :name="user.name" :avatar="user.avatar" :appname="appname" :slogan="publicProfile.settings.public_slogan" :register="param.register" :additional_features="param.additional_features"></headerItems>
         
             <main class="content-wrapper">
                 <router-view :isAuthenticated="isAuthenticated" :register="param.register"  :additional_features="param.additional_features"></router-view>
@@ -13,9 +13,10 @@
                 </button>
             </template>
 
-            <footer class="bottom-mobile">
-                <footerItems :isAuthenticated="isAuthenticated"></footerItems>
-            </footer>
+            <footerItems class="library-footer-wrapper" :isAuthenticated="isAuthenticated" :additional-features="param.additional_features" :appname="appname" :profile="publicProfile"></footerItems>
+            <div class="bottom-mobile">
+                <mobileNav :isAuthenticated="isAuthenticated"></mobileNav>
+            </div>
         </div>
 
         <!-- search modal -->
@@ -46,11 +47,13 @@
 <script>
 import headerItems from './layouts/MainHeader.vue'
 import footerItems from './layouts/MainFooter.vue'
+import mobileNav from './layouts/MobileNav.vue'
 
 export default {
     components: {
         headerItems,
         footerItems,
+        mobileNav,
     },
 
     created() {
@@ -72,6 +75,19 @@ export default {
                 fromOffline: false
             },
             appname: '',
+            publicProfile: {
+                address: '',
+                settings: {
+                    public_slogan: '',
+                    public_description: '',
+                    public_instagram: '',
+                    public_facebook: '',
+                    public_tiktok: '',
+                    public_youtube: '',
+                    public_email: '',
+                    public_whatsapp: '',
+                },
+            },
             searchQuery: '',
             isAuthenticated: false,
         }
@@ -80,6 +96,7 @@ export default {
     mounted() {
         this.getInfo();
         this.getAppInfo();
+        this.getPublicLibraryProfile();
         this.getParam();
         this.initializeSubMenu();
         
@@ -124,10 +141,13 @@ export default {
 
             axios.get('/getAppInfo')
             .then((response) => {
+                if (!Array.isArray(response.data) || !response.data[0]?.application_name) {
+                    throw new Error('Nama aplikasi untuk perpustakaan ini tidak tersedia.');
+                }
                 this.appname = response.data[0].application_name;
             })
             .catch((e) => {
-                console.error(e)
+                console.error('Gagal memuat informasi aplikasi.', e);
             });
         },
 
@@ -141,6 +161,16 @@ export default {
             })
             .catch((e) => {
                 console.error(e)
+            });
+        },
+
+        getPublicLibraryProfile() {
+            axios.get('/getPublicLibraryProfile')
+            .then((response) => {
+                this.publicProfile = response.data;
+            })
+            .catch((e) => {
+                console.error('Gagal memuat informasi perpustakaan.', e);
             });
         },
 
@@ -395,6 +425,10 @@ export default {
         padding: 0 clamp(1.25rem, 3vw, 3rem) max(1rem, env(safe-area-inset-bottom));
     }
 
+    #app-usr :deep(.library-footer-wrapper) {
+        margin-left: 256px;
+    }
+
     #app-usr :deep(.bottom-mobile .container) {
         width: 100%;
         max-width: 1500px;
@@ -405,6 +439,10 @@ export default {
     }
 
     #main.auth-layout :deep(.bottom-mobile) {
+        margin-left: 0;
+    }
+
+    #main.auth-layout :deep(.library-footer-wrapper) {
         margin-left: 0;
     }
 
@@ -852,6 +890,11 @@ export default {
     }
 
     @media (max-width: 1199.98px) {
+        #app-usr :deep(.library-footer-wrapper) {
+            margin-left: 0;
+            padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+        }
+
         #app-usr :deep(.content-wrapper) {
             min-height: 0;
             margin: 68px 0 0;
