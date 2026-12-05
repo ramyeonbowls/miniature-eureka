@@ -53,7 +53,9 @@
                             <article class="popular-book-card">
                                 <div class="popular-book-cover">
                                     <span class="popular-book-rank">{{ String(index + 1).padStart(2, '0') }}</span>
-                                    <img :src="buku.image.replace('&amp;', '&')" :alt="buku.title" loading="lazy">
+                                    <div class="popular-book-image">
+                                        <img :src="buku.image.replace('&amp;', '&')" :alt="buku.title" loading="lazy">
+                                    </div>
                                 </div>
                                 <div class="popular-book-copy">
                                     <span class="popular-book-writer" :title="buku.writer">{{ buku.writer || 'Penulis tidak diketahui' }}</span>
@@ -77,8 +79,8 @@
             <div class="book-carousel-shell">
                 <swiper
                     :modules="modules"
-                    :slides-per-view="6"
-                    :space-between="0"
+                    :slides-per-view="2.2"
+                    :space-between="11.2"
                     :breakpoints="swiperBreakpoints"
                     navigation
                     :scrollbar="{ draggable: true }"
@@ -291,7 +293,7 @@
 							<div class="card hover-shadow" @click="goToGame('game-math')">
 								<div class="card-content d-flex flex-column">
 									<div class="mb-0 pb-0">
-										<img src="game/math/math.png" class="img-fluid" style="border-radius: 5px 5px 0 0 !important;">
+										<img src="game/math/math.png" class="img-fluid" style="border-radius: 12px 12px 0 0 !important;">
 									</div>
 									<div class="card-body">
 										<div class="card-title">
@@ -307,7 +309,7 @@
 							<div class="card hover-shadow" @click="goToGame('word-scramble')">
 								<div class="card-content d-flex flex-column">
 									<div class="mb-0 pb-0">
-										<img src="game/scramble/scramble.png" class="img-fluid" style="border-radius: 5px 5px 0 0 !important;">
+										<img src="game/scramble/scramble.png" class="img-fluid" style="border-radius: 12px 12px 0 0 !important;">
 									</div>
 									<div class="card-body">
 										<div class="card-title">
@@ -323,7 +325,7 @@
 							<div class="card hover-shadow" @click="goToGame('flying-bird')">
 								<div class="card-content d-flex flex-column">
 									<div class="mb-0 pb-0">
-										<img src="game/flyingbird/flyingbird.png" class="img-fluid" style="border-radius: 5px 5px 0 0 !important;">
+										<img src="game/flyingbird/flyingbird.png" class="img-fluid" style="border-radius: 12px 12px 0 0 !important;">
 									</div>
 									<div class="card-body">
 										<div class="card-title">
@@ -827,25 +829,13 @@ export default {
             quiz: [],
             video: [],
             swiperBreakpoints: {
-                320: {
-                    slidesPerView: 2,
-                    spaceBetween: 10
-                },
-                640: {
-                    slidesPerView: 2,
-                    spaceBetween: 10
-                },
                 768: {
-                    slidesPerView: 4,
-                    spaceBetween: 10
-                },
-                1024: {
-                    slidesPerView: 4,
-                    spaceBetween: 10
-                },
-                1280: {
-                    slidesPerView: 5,
+                    slidesPerView: 3.2,
                     spaceBetween: 12
+                },
+                992: {
+                    slidesPerView: 5,
+                    spaceBetween: 16
                 }
             },
             swiperBreakpointsPopular: {
@@ -1576,8 +1566,10 @@ export default {
     .discovery-book-cover {
         position: relative;
         display: grid;
-        aspect-ratio: 4 / 5;
-        max-height: 210px;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+        flex-shrink: 0;
+        aspect-ratio: 3 / 4;
         overflow: hidden;
         padding: .9rem;
         place-items: center;
@@ -1586,9 +1578,13 @@ export default {
 
     .popular-book-cover img,
     .discovery-book-cover img {
-        width: 100%;
-        height: 100%;
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 100%;
         object-fit: contain;
+        border-radius: 8px;
         filter: drop-shadow(0 6px 6px rgba(29, 42, 34, .13));
     }
 
@@ -1679,9 +1675,14 @@ export default {
         border-radius: 8px;
     }
 
-    .popular-book-cover img {
+    .popular-book-image {
+        display: grid;
         min-width: 0;
+        height: 100%;
         flex: 1;
+        place-items: center;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
     }
 
     .popular-book-rank {
@@ -2010,7 +2011,6 @@ export default {
 
     .book-carousel-slide {
         height: auto;
-        padding: 0 .55rem;
     }
 
     .catalog-book-link {
@@ -2035,9 +2035,11 @@ export default {
     .catalog-book-art {
         position: relative;
         display: grid;
-        aspect-ratio: 4 / 5;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+        flex-shrink: 0;
+        aspect-ratio: 3 / 4;
         min-height: 0;
-        max-height: 210px;
         overflow: hidden;
         padding: 1.15rem;
         place-items: center;
@@ -2045,9 +2047,13 @@ export default {
     }
 
     .catalog-book-art img {
-        width: 100%;
-        height: 100%;
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 100%;
         object-fit: contain;
+        border-radius: 8px;
         filter: drop-shadow(0 9px 9px rgba(29, 42, 34, .16));
         transition: transform .3s ease;
     }
@@ -2630,6 +2636,8 @@ export default {
 
     .review-book-cover {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
         min-height: 0;
         overflow: hidden;
         place-items: center;
@@ -2638,10 +2646,23 @@ export default {
     }
 
     .review-book-cover img {
-        width: 100%;
-        height: 100%;
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 100%;
         object-fit: contain;
         filter: drop-shadow(0 8px 8px rgba(20, 34, 25, .18));
+    }
+
+    .headline-feature-image img,
+    .headline-supporting-image img,
+    .insight-image img,
+    .review-book-cover img,
+    .author-portrait img,
+    .focus-story-card > img,
+    .humoria-image img {
+        border-radius: 8px;
     }
 
     .review-copy {
@@ -3051,9 +3072,32 @@ export default {
         transform: translateY(-4px) rotate(-.3deg);
     }
 
+    .headline-feature-image,
+    .headline-supporting-image,
+    .insight-image,
+    .author-portrait,
+    .humoria-image {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+        place-items: center;
+    }
+
+    .headline-feature-image img,
+    .headline-supporting-image img,
+    .insight-image img,
+    .author-portrait img,
+    .humoria-image img {
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 100%;
+    }
+
     @media (max-width: 991px) {
         .discovery-book-grid {
-            grid-auto-columns: calc((100% - 2 * var(--book-grid-gap)) / 3.2);
+            grid-auto-columns: calc((100% - 2.2 * var(--book-grid-gap)) / 3.2);
         }
 
         .headline-layout {
@@ -3140,7 +3184,7 @@ export default {
 
         .discovery-book-grid {
             --book-grid-gap: .7rem;
-            grid-auto-columns: calc((100% - var(--book-grid-gap)) / 2.2);
+            grid-auto-columns: calc((100% - 1.2 * var(--book-grid-gap)) / 2.2);
         }
 
         .catalog-book-art {

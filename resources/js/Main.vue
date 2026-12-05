@@ -1,6 +1,6 @@
 <template>
     <div id="app-usr">
-        <div id="main" class="member-layout" :class="{ 'auth-layout': ['mlogin', 'mregister'].includes($route.name) }">
+        <div id="main" class="member-layout" :class="{ 'auth-layout': ['mlogin', 'mregister'].includes($route.name), 'member-login-layout': $route.name === 'mlogin' }">
             <headerItems :isAuthenticated="isAuthenticated" :name="user.name" :avatar="user.avatar" :appname="appname" :slogan="publicProfile.settings.public_slogan" :register="param.register" :additional_features="param.additional_features"></headerItems>
         
             <main class="content-wrapper">
@@ -455,6 +455,10 @@ export default {
         max-width: 960px;
         margin-right: auto;
         margin-left: auto;
+    }
+
+    #main.member-login-layout :deep(.content-wrapper) {
+        width: 100%;
     }
 
     #main.auth-layout :deep(.topbar-start .sidebar-toggle),

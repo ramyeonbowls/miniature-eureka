@@ -1,4 +1,5 @@
 @import "../variables";
+@import "../../css/member-auth.css";
 
 body {
     background-color: var(--bs-body-bg);
@@ -43,11 +44,6 @@ body {
         }
     }
 
-    .password-reset-page #auth-left {
-        max-width: 520px;
-        margin: 0 auto;
-        padding: clamp(1.5rem, 5vw, 3rem);
-    }
 }
 
 html[data-bs-theme="dark"] {

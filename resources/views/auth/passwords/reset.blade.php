@@ -1,10 +1,12 @@
 @extends('layouts.auth')
 
+@section('auth-theme', 'light')
+
 @section('content')
-    <div class="row h-100 password-reset-page">
-        <div class="col-md-6 col-lg-5 col-12">
-            <div id="auth-left">
-                <div class="auth-logo"><a href="{{ url('/') }}"><img src="{{ asset('storage/images/logo/logo.png') }}" alt="Logo" /></a></div>
+    <main class="member-auth-page member-password-page">
+        <div class="member-auth-column">
+            <div class="member-auth-card">
+                <a href="{{ url('/') }}" class="member-auth-home-link"><i class="bi bi-arrow-left" aria-hidden="true"></i><span>Kembali ke beranda</span></a>
                 <h1 class="auth-title">Atur Ulang Kata Sandi</h1>
                 <p class="auth-subtitle mb-4">Masukkan email dan kata sandi baru Anda.</p>
                 <form method="POST" action="{{ route('password.update') }}">
@@ -24,10 +26,9 @@
                         <input id="password-confirm" type="password" class="form-control form-control-md" name="password_confirmation" placeholder="Ulangi kata sandi baru" required autocomplete="new-password" />
                         <div class="form-control-icon"><i class="bi bi-shield-lock"></i></div>
                     </div>
-                    <button type="submit" class="btn btn-primary btn-block btn-md shadow-md mt-3">Atur Ulang Kata Sandi</button>
+                    <button type="submit" class="btn btn-primary btn-block btn-md shadow-md mt-3 member-auth-submit">Atur Ulang Kata Sandi</button>
                 </form>
             </div>
         </div>
-        <div class="col-md-6 col-lg-7 d-none d-md-block"><div id="auth-right"></div></div>
-    </div>
+    </main>
 @endsection
