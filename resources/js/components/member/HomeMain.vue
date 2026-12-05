@@ -33,7 +33,7 @@
         <section v-if="buku_populer.length" class="popular-book-section">
             <div class="editorial-header popular-book-heading">
                 <div>
-                    <span class="editorial-kicker">Bacaan pilihan anggota</span>
+                    <span class="editorial-kicker">Bacaan Favorit Pembaca</span>
                     <h2>BUKU POPULER</h2>
                 </div>
                 <router-link to="/koleksi-buku" class="btn btn-primary btn-sm">Lihat Semua</router-link>
@@ -95,7 +95,6 @@
                             <article class="catalog-book-card">
                                 <div class="catalog-book-art">
                                     <img :src="item.image.replace('&amp;', '&')" :alt="item.title" loading="lazy">
-                                    <span class="catalog-book-action">Lihat buku <i class="bi bi-arrow-up-right"></i></span>
                                 </div>
                                 <div class="catalog-book-copy">
                                     <span class="catalog-book-writer" :title="item.writer">{{ item.writer }}</span>
@@ -1358,15 +1357,6 @@ export default {
         overflow: hidden;
         zoom: 1;
     }
-    .swiper-scrollbar {
-        display: none;
-    }
-
-    .swiper-container:hover .swiper-scrollbar {
-        display: block;
-        opacity: 0;
-    }
-
     .product-card {
         width: 220px;
         border-radius: 10px;
@@ -1512,6 +1502,10 @@ export default {
 
     .member-home-content > section:first-child {
         margin-top: clamp(1.75rem, 3vw, 2.75rem) !important;
+    }
+
+    .member-home-content :deep(.swiper) {
+        padding-bottom: 1.5rem;
     }
 
     .editorial-kicker {
@@ -1995,7 +1989,7 @@ export default {
         grid-auto-columns: calc((100% - 4 * var(--book-grid-gap)) / 5);
         gap: var(--book-grid-gap);
         overflow-x: auto;
-        padding: .25rem .1rem .75rem;
+        padding: .25rem .1rem 1.35rem;
         scroll-snap-type: x proximity;
         scrollbar-width: thin;
     }
@@ -2055,22 +2049,6 @@ export default {
         object-fit: contain;
         border-radius: 8px;
         filter: drop-shadow(0 9px 9px rgba(29, 42, 34, .16));
-        transition: transform .3s ease;
-    }
-
-    .catalog-book-action {
-        position: absolute;
-        right: .7rem;
-        bottom: .7rem;
-        padding: .35rem .55rem;
-        color: var(--editorial-green-dark);
-        background: rgba(255, 255, 255, .94);
-        border-radius: 999px;
-        font-size: .68rem;
-        font-weight: 800;
-        opacity: 0;
-        transform: translateY(4px);
-        transition: opacity .2s ease, transform .2s ease;
     }
 
     .catalog-book-copy {
@@ -2106,17 +2084,6 @@ export default {
         border-color: var(--editorial-green);
         box-shadow: 0 12px 25px rgba(27, 62, 48, .12);
         transform: translateY(-4px);
-    }
-
-    .catalog-book-link:hover .catalog-book-art img,
-    .catalog-book-link:focus-visible .catalog-book-art img {
-        transform: scale(1.04);
-    }
-
-    .catalog-book-link:hover .catalog-book-action,
-    .catalog-book-link:focus-visible .catalog-book-action {
-        opacity: 1;
-        transform: translateY(0);
     }
 
     .video-showcase-section {
